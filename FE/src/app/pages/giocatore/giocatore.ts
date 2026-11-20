@@ -32,6 +32,8 @@ export class Giocatore implements OnInit {
   protected readonly winResult = signal<{
     success: boolean;
     message: string;
+    playerName: string;
+    winType: WinType;
   } | null>(null);
 
   protected readonly connected = toSignal(this.socket.onConnectionChanged(), {
@@ -198,6 +200,42 @@ export class Giocatore implements OnInit {
     this.router.navigate(['/']);
   }
 
+  protected isWinAlreadyClaimed(winType: WinType): boolean {
+    const room = this.room();
+
+    if (!room) {
+      return false;
+    }
+
+    return room.claimedWins.some((claim) => claim.type === winType);
+  }
+
+  protected canClaim(winType: WinType): boolean {
+    if (this.isWinAlreadyClaimed(winType)) {
+      return false;
+    }
+
+    switch (winType) {
+      case 'ambo':
+        return this.hasAmbo();
+
+      case 'terna':
+        return this.hasTerna();
+
+      case 'quaterna':
+        return this.hasQuaterna();
+
+      case 'cinquina':
+        return this.hasCinquina();
+
+      case 'tombola':
+        return this.hasTombola();
+
+      default:
+        return false;
+    }
+  }
+
   private listenNumberExtracted(): void {
     this.socket
       .onNumberExtracted()
@@ -213,7 +251,7 @@ export class Giocatore implements OnInit {
     this.socket
       .onWinConfirmed()
       .pipe(
-        tap(({ room }) => {
+        tap(({ room , claim }) => {
           this.pendingWin.set(null);
 
           this.session.updateRoom(room);
@@ -221,6 +259,8 @@ export class Giocatore implements OnInit {
           this.winResult.set({
             success: true,
             message: 'Vincita confermata dal Banco',
+            playerName: claim.playerName,
+            winType: claim.type,
           });
         }),
       )
@@ -228,10 +268,9 @@ export class Giocatore implements OnInit {
   }
 
   private listenWinRejected(): void {
-    this.socket
-      .onWinRejected()
+    this.socket.onWinRejected()
       .pipe(
-        tap(({ room }) => {
+        tap(({ room, rejected  }) => {
           this.pendingWin.set(null);
 
           this.session.updateRoom(room);
@@ -239,6 +278,8 @@ export class Giocatore implements OnInit {
           this.winResult.set({
             success: false,
             message: 'Vincita rifiutata dal Banco',
+            playerName: rejected.playerName,
+            winType: rejected.type,
           });
         }),
       )
