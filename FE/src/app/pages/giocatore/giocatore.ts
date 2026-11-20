@@ -4,6 +4,8 @@ import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { WinType } from '../../models/tombola.models';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { UpperCasePipe } from '@angular/common';
 
 //TODO: Implementare metodi per disabilitiare i pulsanti di quaterna cinquina e tombola in base alle condizioni di vincita
 //TODO: implementare la logica per rimanere sempre in ascolto dei numeri che vengono lanciati
@@ -13,10 +15,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
   standalone: true,
   templateUrl: './giocatore.html',
   styleUrl: './giocatore.scss',
+  imports: [UpperCasePipe],
 })
 export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);
   private readonly socket = inject(SocketService);
+  private readonly router = inject(Router);
 
   protected readonly room = this.session.room;
   protected readonly cartella = this.session.cartella;
@@ -25,6 +29,10 @@ export class Giocatore implements OnInit {
   protected playerName = signal('');
   protected roomCode = signal('');
   protected readonly pendingWin = signal<WinType | null>(null);
+  protected readonly winResult = signal<{
+    success: boolean;
+    message: string;
+  } | null>(null);
 
   protected readonly connected = toSignal(this.socket.onConnectionChanged(), {
     initialValue: this.socket.isConnected(),
@@ -100,6 +108,7 @@ export class Giocatore implements OnInit {
   protected canClaimWinType(winType: WinType): boolean {
     return this.session.canClaimWinType(winType);
   }
+
   protected claimWin(winType: WinType): void {
     const roomId = this.session.roomId();
     const playerId = this.session.playerId();
@@ -185,6 +194,10 @@ export class Giocatore implements OnInit {
     );
   }
 
+  protected goBack(): void {
+    this.router.navigate(['/']);
+  }
+
   private listenNumberExtracted(): void {
     this.socket
       .onNumberExtracted()
@@ -202,9 +215,13 @@ export class Giocatore implements OnInit {
       .pipe(
         tap(({ room }) => {
           this.pendingWin.set(null);
+
           this.session.updateRoom(room);
 
-          alert('✅ Vincita confermata!');
+          this.winResult.set({
+            success: true,
+            message: 'Vincita confermata dal Banco',
+          });
         }),
       )
       .subscribe();
@@ -216,9 +233,13 @@ export class Giocatore implements OnInit {
       .pipe(
         tap(({ room }) => {
           this.pendingWin.set(null);
+
           this.session.updateRoom(room);
 
-          alert('❌ Vincita rifiutata');
+          this.winResult.set({
+            success: false,
+            message: 'Vincita rifiutata dal Banco',
+          });
         }),
       )
       .subscribe();

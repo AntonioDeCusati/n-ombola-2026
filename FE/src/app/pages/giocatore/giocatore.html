@@ -2,6 +2,11 @@
   <!-- HEADER -->
 
   <div class="christmas-header">
+    <button class="back-btn" (click)="goBack()">
+      <i class="bi bi-box-arrow-left"></i>
+      Esci
+    </button>
+
     <img src="nesea-natalizia.png" class="christmas-logo" alt="Nesea Natale" />
 
     <div class="header-content">
@@ -157,14 +162,53 @@
       </button>
     </div>
   </div>
-  @if (pendingWin()) {
-  <div class="win-checking">
-    <div class="spinner-border text-warning"></div>
-
-    <span>
-      Verifica {{ pendingWin() }} in corso...
-    </span>
-  </div>
-  }
   }
 </div>
+
+@if (pendingWin()) {
+
+<div class="modal-overlay">
+  <div class="waiting-modal">
+    <div class="waiting-icon">🏆</div>
+
+    <h2>{{ pendingWin() | uppercase }}</h2>
+
+    <p>Richiesta inviata al Banco</p>
+
+    <div class="waiting-info">
+      <div class="spinner-border text-light"></div>
+
+      <span> Verifica della vincita in corso... </span>
+    </div>
+
+    <div class="waiting-message">
+      Attendere la conferma o il rifiuto della vincita.
+    </div>
+  </div>
+</div>
+
+} @if (winResult(); as result) {
+
+<div class="result-modal">
+  <div class="result-card">
+    @if (result.success) {
+
+    <div class="result-icon success">✅</div>
+
+    <h2>Vincita Confermata</h2>
+
+    } @else {
+
+    <div class="result-icon error">❌</div>
+
+    <h2>Vincita Rifiutata</h2>
+
+    }
+
+    <p>{{ result.message }}</p>
+
+    <button class="result-btn" (click)="winResult.set(null)">Chiudi</button>
+  </div>
+</div>
+
+}

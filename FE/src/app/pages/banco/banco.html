@@ -42,10 +42,28 @@
     </div>
   </section>
 
+  @if (pendingWinClaim(); as claim) {
+
+  <div class="win-verification-card">
+    <h3>🏆 Verifica Vincita</h3>
+
+    <p>
+      {{ claim.playerName }} ha dichiarato
+      <strong>{{ claim.type }}</strong>
+    </p>
+
+    <div class="actions">
+      <button class="confirm-btn" (click)="confirmWin()">✅ Conferma</button>
+
+      <button class="reject-btn" (click)="rejectWin()">❌ Rifiuta</button>
+    </div>
+  </div>
+
+  }
+
   <section class="board-card">
     <div class="board-grid">
       @for (number of boardNumbers; track number) {
-
       <div
         class="number-cell"
         [class.extracted]="isExtracted(number)"
@@ -58,3 +76,34 @@
     </div>
   </section>
 </div>
+
+@if (pendingWinClaim(); as claim) {
+
+<div class="modal-overlay">
+  <div class="claim-modal">
+    <div class="claim-icon">🏆</div>
+
+    <div class="claim-badge">VERIFICA VINCITA</div>
+
+    <h2>{{ claim.type | uppercase }}</h2>
+
+    <p class="claim-player">
+      Giocatore
+
+      <span class="player-name"> {{ claim.playerName }} </span>
+    </p>
+
+    <div class="claim-alert">
+      L'estrazione è stata temporaneamente sospesa. Verificare la cartella prima
+      di procedere.
+    </div>
+
+    <div class="claim-actions">
+      <button class="reject-btn" (click)="rejectWin()">❌ Rifiuta</button>
+
+      <button class="confirm-btn" (click)="confirmWin()">✅ Conferma</button>
+    </div>
+  </div>
+</div>
+
+}

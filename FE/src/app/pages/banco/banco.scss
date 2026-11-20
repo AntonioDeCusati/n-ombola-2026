@@ -409,6 +409,184 @@
     pulse 1.2s infinite;
 }
 
+//MODALE
+.modal-overlay {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 99999;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background:
+    rgba(15, 23, 42, .75);
+
+  backdrop-filter: blur(10px);
+}
+
+.claim-modal {
+
+  width: 600px;
+  max-width: 90vw;
+
+  padding: 40px;
+
+  border-radius: 32px;
+
+  background: white;
+
+  text-align: center;
+
+  box-shadow:
+    0 25px 70px rgba(0,
+      0,
+      0,
+      .35);
+
+  animation:
+    modalEntrance .3s ease;
+}
+
+.claim-icon {
+
+  width: 90px;
+  height: 90px;
+
+  margin: 0 auto 20px;
+
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 3rem;
+
+  background:
+    linear-gradient(135deg,
+      #f59e0b,
+      #fbbf24);
+}
+
+.claim-badge {
+
+  display: inline-flex;
+
+  padding: 8px 18px;
+
+  border-radius: 999px;
+
+  background: #fff5fa;
+
+  border: 1px solid #ffd8ec;
+
+  color: #ec008c;
+
+  font-weight: 700;
+  font-size: .8rem;
+  margin-bottom: 20px;
+}
+
+.claim-modal h2 {
+
+  margin: 10px 0;
+
+  font-size: 4rem;
+
+  font-weight: 900;
+
+  color: #ec008c;
+}
+
+.claim-type {
+
+  font-size: 4rem;
+
+  font-weight: 900;
+
+  margin: 20px 0;
+
+  text-transform: uppercase;
+
+  background:
+    linear-gradient(135deg,
+      #ff2ea5,
+      #ec008c);
+
+  -webkit-text-fill-color: transparent;
+}
+
+.claim-player {
+  font-size: 1.15rem;
+  margin-bottom: 20px;
+  color: #475467;
+}
+
+.player-name {
+
+  color: #ec008c;
+
+  font-size: 1.3rem;
+
+  font-weight: 800;
+}
+
+.claim-alert {
+  padding: 18px;
+  border-radius: 16px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  margin-bottom: 28px;
+}
+
+.claim-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.claim-actions button {
+
+  flex: 1;
+
+  height: 60px;
+
+  border: none;
+
+  border-radius: 18px;
+
+  font-size: 1rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+.confirm-btn {
+
+  background:
+    linear-gradient(135deg,
+      #22c55e,
+      #16a34a);
+
+  color: white;
+}
+
+.reject-btn {
+
+  background:
+    linear-gradient(135deg,
+      #ef4444,
+      #dc2626);
+
+  color: white;
+}
+
 /* ------------------------------- */
 /* ANIMATION */
 /* ------------------------------- */
@@ -444,6 +622,25 @@
         158,
         11,
         0);
+  }
+}
+
+@keyframes modalEntrance {
+
+  from {
+
+    opacity: 0;
+
+    transform:
+      scale(.9) translateY(20px);
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform:
+      scale(1) translateY(0);
   }
 }
 

@@ -1,17 +1,15 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-
 import { Router } from '@angular/router';
 import { filter, finalize, from, tap } from 'rxjs';
-
 import { SocketService } from '../../services/socket.service';
-
-import { NumberExtractedEvent, Room } from '../../models/tombola.models';
-
+import { UpperCasePipe } from '@angular/common';
+import { Room } from '../../models/tombola.models';
 @Component({
   selector: 'app-banco',
   standalone: true,
   templateUrl: './banco.html',
   styleUrl: './banco.scss',
+  imports: [UpperCasePipe],
 })
 export class Banco implements OnInit {
   private readonly socket = inject(SocketService);
@@ -35,6 +33,10 @@ export class Banco implements OnInit {
 
   protected readonly latestExtractions = computed(() =>
     [...this.extractedNumbers()].reverse().slice(0, 10),
+  );
+
+  protected readonly pendingWinClaim = computed(
+    () => this.room()?.pendingWinClaim ?? null,
   );
 
   ngOnInit(): void {
@@ -63,6 +65,10 @@ export class Banco implements OnInit {
 
       this.extractedNumbers.set(event.extractedNumbers);
     });
+    this.socket.onWinClaimed().subscribe(({ claim, room }) => {
+      this.room.set(room);
+      this.stopAutoExtraction();
+    });
   }
 
   protected isLastExtracted(number: number): boolean {
@@ -76,6 +82,10 @@ export class Banco implements OnInit {
   protected extractNumber(): void {
     const roomId = this.room()?.id;
     if (!roomId) {
+      return;
+    }
+
+    if (this.pendingWinClaim()) {
       return;
     }
 
@@ -111,7 +121,35 @@ export class Banco implements OnInit {
       this.startAutoExtraction();
     }
   }
-  
+
+  protected confirmWin(): void {
+    const roomId = this.room()?.id;
+
+    if (!roomId) {
+      return;
+    }
+
+    from(this.socket.confirmWin(roomId)).subscribe((response) => {
+      if (response.success && response.room) {
+        this.room.set(response.room);
+      }
+    });
+  }
+
+  protected rejectWin(): void {
+    const roomId = this.room()?.id;
+
+    if (!roomId) {
+      return;
+    }
+
+    from(this.socket.rejectWin(roomId)).subscribe((response) => {
+      if (response.success && response.room) {
+        this.room.set(response.room);
+      }
+    });
+  }
+
   private startAutoExtraction(): void {
     this.autoExtraction.set(true);
     this.countdown.set(10);

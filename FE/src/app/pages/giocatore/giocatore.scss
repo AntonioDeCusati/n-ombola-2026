@@ -3,16 +3,12 @@
   min-height: 100vh;
 
   background:
-    radial-gradient(
-      circle at top right,
+    radial-gradient(circle at top right,
       rgba(236, 0, 140, .08),
-      transparent 25%
-    ),
-    radial-gradient(
-      circle at bottom left,
+      transparent 25%),
+    radial-gradient(circle at bottom left,
       rgba(255, 255, 255, .9),
-      transparent 20%
-    ),
+      transparent 20%),
     #f6f8fc;
 }
 
@@ -72,6 +68,34 @@
   color: #667085;
 }
 
+.back-btn {
+  margin-bottom: 1rem;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 12px 18px;
+
+  border-radius: 14px;
+
+  border: 1px solid #e5e7eb;
+
+  background: white;
+
+  color: #334155;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: .2s;
+}
+
+.back-btn:hover {
+  transform: translateY(-2px);
+}
+
 /* ============================================= */
 /* HERO NUMBER */
 /* ============================================= */
@@ -86,21 +110,17 @@
   border-radius: 28px;
 
   background:
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       #ffffff,
-      #fff5fa
-    );
+      #fff5fa);
 
   border: 2px solid #ffd8ec;
 
   box-shadow:
-    0 10px 25px rgba(
-      236,
+    0 10px 25px rgba(236,
       0,
       140,
-      .08
-    );
+      .08);
 }
 
 .hero-label {
@@ -124,12 +144,10 @@
   color: #ec008c;
 
   text-shadow:
-    0 0 14px rgba(
-      236,
+    0 0 14px rgba(236,
       0,
       140,
-      .2
-    );
+      .2);
 }
 
 /* ============================================= */
@@ -226,11 +244,9 @@
   border-radius: 50%;
 
   background:
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       #ff2ea5,
-      #ec008c
-    );
+      #ec008c);
 
   color: white;
 
@@ -258,12 +274,10 @@
   margin-bottom: 20px;
 
   box-shadow:
-    0 8px 18px rgba(
-      15,
+    0 8px 18px rgba(15,
       23,
       42,
-      .04
-    );
+      .04);
 }
 
 .card-header-section {
@@ -351,23 +365,19 @@
 .grid-cell.marked {
 
   background:
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       #ff2ea5,
-      #ec008c
-    );
+      #ec008c);
 
   border-color: #ec008c;
 
   color: white;
 
   box-shadow:
-    0 6px 16px rgba(
-      236,
+    0 6px 16px rgba(236,
       0,
       140,
-      .25
-    );
+      .25);
 }
 
 .grid-cell.empty {
@@ -461,11 +471,9 @@
 .claim-btn:hover:not(:disabled) {
 
   background:
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       #ff2ea5,
-      #ec008c
-    );
+      #ec008c);
 
   border-color: #ec008c;
 
@@ -492,6 +500,226 @@
   background: #fff8e1;
   border: 2px solid #ffc107;
   border-radius: 14px;
+
+  font-weight: 700;
+}
+
+//MODALE ATTESA
+.modal-overlay {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 99999;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background:
+    rgba(15, 23, 42, .75);
+
+  backdrop-filter: blur(8px);
+}
+
+.waiting-modal {
+
+  width: 500px;
+  max-width: 90vw;
+
+  padding: 40px;
+
+  border-radius: 32px;
+
+  text-align: center;
+
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff,
+      #fff8fc
+    );
+
+  box-shadow:
+    0 25px 60px rgba(
+      0,
+      0,
+      0,
+      .25
+    );
+
+  animation:
+    modalAppear .3s ease;
+}
+
+.waiting-icon {
+
+  width: 90px;
+  height: 90px;
+
+  margin: 0 auto 20px;
+
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 3rem;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f59e0b,
+      #fbbf24
+    );
+}
+
+.waiting-modal h2 {
+
+  margin: 0;
+
+  font-size: 3rem;
+
+  font-weight: 900;
+
+  color: #ec008c;
+}
+
+.waiting-modal p {
+
+  margin-top: 12px;
+
+  color: #64748b;
+
+  font-size: 1.1rem;
+}
+
+.waiting-info {
+
+  margin-top: 24px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  color: #334155;
+}
+
+.waiting-message {
+
+  margin-top: 24px;
+
+  padding: 14px;
+
+  border-radius: 16px;
+
+  background: #fff1f7;
+
+  color: #ec008c;
+
+  font-weight: 600;
+}
+
+@keyframes modalAppear {
+
+  from {
+
+    opacity: 0;
+
+    transform:
+      scale(.9)
+      translateY(20px);
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform:
+      scale(1)
+      translateY(0);
+  }
+}
+
+//MODALE VINCITA
+.result-modal {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 99999;
+
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  background:
+    rgba(0, 0, 0, .6);
+
+  backdrop-filter: blur(6px);
+}
+
+.result-card {
+
+  width: 420px;
+
+  padding: 32px;
+
+  border-radius: 28px;
+
+  background: white;
+
+  text-align: center;
+}
+
+.result-icon {
+
+  width: 90px;
+  height: 90px;
+
+  margin: 0 auto 20px;
+
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 3rem;
+}
+
+.success {
+
+  background: #dcfce7;
+}
+
+.error {
+
+  background: #fee2e2;
+}
+
+.result-btn {
+
+  margin-top: 20px;
+
+  width: 100%;
+  height: 56px;
+
+  border: none;
+
+  border-radius: 16px;
+
+  background:
+    linear-gradient(135deg,
+      #ff2ea5,
+      #ec008c);
+
+  color: white;
 
   font-weight: 700;
 }
