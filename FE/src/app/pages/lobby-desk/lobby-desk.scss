@@ -1,19 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
-
-  background:
-    radial-gradient(
-      circle at top right,
-      rgba(236, 0, 140, 0.08),
-      transparent 25%
-    ),
-    radial-gradient(
-      circle at bottom left,
-      rgba(255, 255, 255, 0.9),
-      transparent 25%
-    ),
-    #f6f8fc;
+  background: var(--xmas-page-bg);
 }
 
 .bank-page {
@@ -33,7 +21,7 @@
   padding-bottom: 20px;
   margin-bottom: 24px;
 
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--xmas-frost);
 }
 
 .brand-section {
@@ -54,11 +42,11 @@
   margin: 0;
   font-size: 1.6rem;
   font-weight: 800;
-  color: #172033;
+  color: var(--xmas-ink);
 }
 
 .brand-section span {
-  color: #64748b;
+  color: var(--xmas-muted);
   font-size: 0.95rem;
 }
 
@@ -79,7 +67,7 @@
 
   border-radius: 14px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
 }
 
 .room-pill strong {
@@ -87,7 +75,7 @@
 }
 
 .waiting-pill {
-  color: #c27c00;
+  color: var(--xmas-gold-deep);
 }
 
 .server-pill {
@@ -101,11 +89,11 @@
 
   border-radius: 50%;
 
-  background: #22c55e;
+  background: var(--xmas-pine-bright);
 }
 
 .offline .server-dot {
-  background: #ef4444;
+  background: var(--xmas-danger);
 }
 
 .header-action {
@@ -119,7 +107,7 @@
 
   border-radius: 14px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 }
@@ -145,11 +133,11 @@
 
   border-radius: 999px;
 
-  background: #fff5fa;
+  background: var(--xmas-magenta-soft);
 
-  border: 1px solid #ffd3ea;
+  border: 1px solid var(--xmas-magenta-tint);
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-size: .85rem;
   font-weight: 700;
@@ -161,13 +149,13 @@
   font-size: 3rem;
   font-weight: 800;
 
-  color: #172033;
+  color: var(--xmas-ink);
 }
 
 .hero-section p {
   margin: 0;
 
-  color: #64748b;
+  color: var(--xmas-muted);
 }
 
 .prize-panel {
@@ -182,7 +170,7 @@
 
   border-radius: 20px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 
@@ -194,7 +182,7 @@
 
   margin-bottom: 6px;
 
-  color: #94a3b8;
+  color: var(--xmas-muted-light);
 
   font-weight: 600;
 }
@@ -224,7 +212,7 @@
 .bank-card {
   background: white;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
   border-radius: 28px;
 
   padding: 28px;
@@ -240,7 +228,7 @@
     linear-gradient(
       135deg,
       #ffffff,
-      #fffafb
+      var(--xmas-magenta-soft)
     );
 }
 
@@ -257,12 +245,12 @@
 }
 
 .card-header span:first-child {
-  color: #64748b;
+  color: var(--xmas-muted);
   font-weight: 700;
 }
 
 .state-pill {
-  color: #16a34a;
+  color: var(--xmas-pine-bright);
   font-weight: 700;
 }
 
@@ -274,7 +262,7 @@
 
   font-weight: 800;
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 }
 
 .room-description {
@@ -282,7 +270,7 @@
 
   margin-top: 12px;
 
-  color: #64748b;
+  color: var(--xmas-muted);
 }
 
 .card-actions {
@@ -300,7 +288,7 @@
 
   border-radius: 16px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 
@@ -324,7 +312,7 @@
 
   border-radius: 20px;
 
-  background: #f6f8fc;
+  background: var(--xmas-snow);
 
   display: flex;
   justify-content: center;
@@ -339,11 +327,11 @@
 }
 
 .qr-content p {
-  color: #64748b;
+  color: var(--xmas-muted);
 }
 
 .qr-badge {
-  color: #ec008c;
+  color: var(--xmas-magenta);
   font-weight: 700;
 }
 
@@ -354,7 +342,7 @@
 
   border-radius: 12px;
 
-  background: #fff5fa;
+  background: var(--xmas-magenta-soft);
 }
 
 /* ==========================================
@@ -374,19 +362,19 @@
 }
 
 .live-badge {
-  color: #16a34a;
+  color: var(--xmas-pine-bright);
 
   padding: 5px 10px;
 
   border-radius: 999px;
 
-  border: 1px solid #86efac;
+  border: 1px solid var(--xmas-pine-tint);
 }
 
 .players-counter {
   margin-left: auto;
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
   font-weight: 700;
 }
 
@@ -399,7 +387,7 @@
 
   margin-bottom: 20px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
   border-radius: 14px;
 }
 
@@ -412,7 +400,7 @@
 
   border-radius: 18px;
 
-  border: 1px solid #edf0f5;
+  border: 1px solid var(--xmas-frost-light);
 
   margin-bottom: 12px;
 }
@@ -423,14 +411,14 @@
 
   border-radius: 50%;
 
-  background: #fff5fa;
+  background: var(--xmas-magenta-soft);
 
   display: flex;
   justify-content: center;
   align-items: center;
 
   font-weight: 700;
-  color: #ec008c;
+  color: var(--xmas-magenta);
 }
 
 .player-data {
@@ -441,7 +429,7 @@
 }
 
 .player-data span {
-  color: #64748b;
+  color: var(--xmas-muted);
 }
 
 .ready-badge {
@@ -449,9 +437,9 @@
 
   border-radius: 999px;
 
-  background: #ecfdf3;
+  background: var(--xmas-pine-soft);
 
-  color: #16a34a;
+  color: var(--xmas-pine-bright);
 
   font-weight: 700;
 }
@@ -461,7 +449,7 @@
 
   text-align: center;
 
-  color: #94a3b8;
+  color: var(--xmas-muted-light);
 }
 
 /* ==========================================
@@ -481,7 +469,7 @@
 
   border-radius: 28px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
 }
 
 .footer-panel h4 {
@@ -491,7 +479,7 @@
 .footer-panel p {
   margin: 0;
 
-  color: #64748b;
+  color: var(--xmas-muted);
 }
 
 .footer-actions {
@@ -506,7 +494,7 @@
 
   border-radius: 16px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 }
@@ -521,8 +509,8 @@
   background:
     linear-gradient(
       135deg,
-      #ff2ea5,
-      #ec008c
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta)
     );
 
   color: white;

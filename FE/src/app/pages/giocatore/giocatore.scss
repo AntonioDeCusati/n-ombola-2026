@@ -1,15 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
-
-  background:
-    radial-gradient(circle at top right,
-      rgba(236, 0, 140, .08),
-      transparent 25%),
-    radial-gradient(circle at bottom left,
-      rgba(255, 255, 255, .9),
-      transparent 20%),
-    #f6f8fc;
+  background: var(--xmas-page-bg);
 }
 
 .player-container {
@@ -46,11 +38,11 @@
 
   border-radius: 999px;
 
-  background: #fff5fa;
+  background: var(--xmas-magenta-soft);
 
-  border: 1px solid #ffd8ec;
+  border: 1px solid var(--xmas-magenta-tint);
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-size: .85rem;
   font-weight: 700;
@@ -61,11 +53,11 @@
 
   font-size: 2rem;
   font-weight: 800;
-  color: #172033;
+  color: var(--xmas-ink);
 }
 
 .header-content span {
-  color: #667085;
+  color: var(--xmas-muted);
 }
 
 .back-btn {
@@ -79,11 +71,11 @@
 
   border-radius: 14px;
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 
-  color: #334155;
+  color: var(--xmas-ink-soft);
 
   font-weight: 600;
 
@@ -112,9 +104,9 @@
   background:
     linear-gradient(135deg,
       #ffffff,
-      #fff5fa);
+      var(--xmas-magenta-soft));
 
-  border: 2px solid #ffd8ec;
+  border: 2px solid var(--xmas-magenta-tint);
 
   box-shadow:
     0 10px 25px rgba(236,
@@ -124,7 +116,7 @@
 }
 
 .hero-label {
-  color: #667085;
+  color: var(--xmas-muted);
 
   font-size: .9rem;
 
@@ -141,7 +133,7 @@
 
   font-weight: 900;
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   text-shadow:
     0 0 14px rgba(236,
@@ -180,13 +172,13 @@
 }
 
 .connection-pill {
-  border: 2px solid #98ebbb;
-  color: #059669;
+  border: 2px solid var(--xmas-pine-tint);
+  color: var(--xmas-pine-bright);
 }
 
 .disconnected-pill {
-  border: 2px solid #ef4444;
-  color: #b91c1c;
+  border: 2px solid var(--xmas-danger);
+  color: var(--xmas-danger-deep);
 }
 
 .room-pill {
@@ -201,7 +193,7 @@
 
   background: white;
 
-  border: 1px solid #dfe5ed;
+  border: 1px solid var(--xmas-frost);
 
   font-weight: 700;
 }
@@ -215,7 +207,7 @@
 
   background: white;
 
-  border: 1px solid #dfe5ed;
+  border: 1px solid var(--xmas-frost);
 
   border-radius: 24px;
 
@@ -228,13 +220,13 @@
 }
 
 .last-extracted-info small {
-  color: #98a2b3;
+  color: var(--xmas-muted-light);
 }
 
 .last-extracted-info strong {
   font-size: 1.5rem;
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 }
 
 .number-circle {
@@ -245,8 +237,8 @@
 
   background:
     linear-gradient(135deg,
-      #ff2ea5,
-      #ec008c);
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
 
   color: white;
 
@@ -265,7 +257,7 @@
 .content-card {
   background: white;
 
-  border: 1px solid #e4e7ec;
+  border: 1px solid var(--xmas-frost);
 
   border-radius: 28px;
 
@@ -300,13 +292,13 @@
 
   border-radius: 14px;
 
-  background: #fff0f8;
+  background: var(--xmas-magenta-soft);
 
   display: flex;
   justify-content: center;
   align-items: center;
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 }
 
 .card-title {
@@ -315,7 +307,7 @@
 }
 
 .card-subtitle {
-  color: #667085;
+  color: var(--xmas-muted);
 }
 
 .marked-pill {
@@ -323,9 +315,9 @@
 
   border-radius: 999px;
 
-  border: 1px solid #ffd8ec;
+  border: 1px solid var(--xmas-magenta-tint);
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-weight: 700;
 }
@@ -348,7 +340,7 @@
 
   border-radius: 16px;
 
-  border: 1px solid #dde3eb;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 
@@ -366,10 +358,10 @@
 
   background:
     linear-gradient(135deg,
-      #ff2ea5,
-      #ec008c);
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
 
-  border-color: #ec008c;
+  border-color: var(--xmas-magenta);
 
   color: white;
 
@@ -381,7 +373,7 @@
 }
 
 .grid-cell.empty {
-  background: #f9fafb;
+  background: var(--xmas-snow);
 
   border-style: dashed;
 
@@ -398,7 +390,7 @@
   display: flex;
   justify-content: space-between;
 
-  color: #667085;
+  color: var(--xmas-muted);
 }
 
 .legend-dot {
@@ -413,11 +405,11 @@
 }
 
 .extracted {
-  background: #ec008c;
+  background: var(--xmas-magenta);
 }
 
 .waiting {
-  border: 1px solid #cdd5df;
+  border: 1px solid var(--xmas-frost);
 }
 
 /* ============================================= */
@@ -437,9 +429,9 @@
 
   border-radius: 999px;
 
-  background: #ecfdf3;
+  background: var(--xmas-pine-soft);
 
-  color: #059669;
+  color: var(--xmas-pine-bright);
 
   font-weight: 700;
 }
@@ -459,7 +451,7 @@
 
   border-radius: 18px;
 
-  border: 1px solid #dbe1e8;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 
@@ -472,10 +464,10 @@
 
   background:
     linear-gradient(135deg,
-      #ff2ea5,
-      #ec008c);
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
 
-  border-color: #ec008c;
+  border-color: var(--xmas-magenta);
 
   color: white;
 }
@@ -497,8 +489,8 @@
   padding: 16px;
   margin-top: 20px;
 
-  background: #fff8e1;
-  border: 2px solid #ffc107;
+  background: var(--xmas-gold-soft);
+  border: 2px solid var(--xmas-gold);
   border-radius: 14px;
 
   font-weight: 700;
@@ -538,7 +530,7 @@
     linear-gradient(
       180deg,
       #ffffff,
-      #fff8fc
+      var(--xmas-magenta-soft)
     );
 
   box-shadow:
@@ -571,8 +563,8 @@
   background:
     linear-gradient(
       135deg,
-      #f59e0b,
-      #fbbf24
+      var(--xmas-gold),
+      var(--xmas-gold)
     );
 }
 
@@ -584,14 +576,14 @@
 
   font-weight: 900;
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 }
 
 .waiting-modal p {
 
   margin-top: 12px;
 
-  color: #64748b;
+  color: var(--xmas-muted);
 
   font-size: 1.1rem;
 }
@@ -605,7 +597,7 @@
   align-items: center;
   gap: 12px;
 
-  color: #334155;
+  color: var(--xmas-ink-soft);
 }
 
 .waiting-message {
@@ -616,9 +608,9 @@
 
   border-radius: 16px;
 
-  background: #fff1f7;
+  background: var(--xmas-magenta-soft);
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-weight: 600;
 }
@@ -695,12 +687,12 @@
 
 .success {
 
-  background: #dcfce7;
+  background: var(--xmas-pine-soft);
 }
 
 .error {
 
-  background: #fee2e2;
+  background: var(--xmas-danger-soft);
 }
 
 .result-btn {
@@ -716,8 +708,8 @@
 
   background:
     linear-gradient(135deg,
-      #ff2ea5,
-      #ec008c);
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
 
   color: white;
 

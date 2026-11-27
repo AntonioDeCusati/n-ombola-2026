@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { filter, finalize, from, tap } from 'rxjs';
 import { SocketService } from '../../services/socket.service';
+import { CelebrationService } from '../../services/celebration.service';
 import { UpperCasePipe } from '@angular/common';
 import { Room } from '../../models/tombola.models';
 @Component({
@@ -14,6 +15,7 @@ import { Room } from '../../models/tombola.models';
 export class Banco implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly router = inject(Router);
+  private readonly celebration = inject(CelebrationService);
 
   protected readonly room = signal<Room | null>(null);
   protected readonly extractedNumbers = signal<number[]>([]);
@@ -132,6 +134,11 @@ export class Banco implements OnInit {
     from(this.socket.confirmWin(roomId)).subscribe((response) => {
       if (response.success && response.room) {
         this.room.set(response.room);
+      }
+
+      if (response.success && response.claim) {
+        // Il Banco va sul proiettore: effetto sempre pieno.
+        this.celebration.celebrate(response.claim.type, true);
       }
     });
   }

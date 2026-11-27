@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { filter, from, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
+import { CelebrationService } from '../../services/celebration.service';
 import { WinType } from '../../models/tombola.models';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -21,6 +22,7 @@ export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);
   private readonly socket = inject(SocketService);
   private readonly router = inject(Router);
+  private readonly celebration = inject(CelebrationService);
 
   protected readonly room = this.session.room;
   protected readonly cartella = this.session.cartella;
@@ -255,6 +257,11 @@ export class Giocatore implements OnInit {
           this.pendingWin.set(null);
 
           this.session.updateRoom(room);
+
+          this.celebration.celebrate(
+            claim.type,
+            claim.playerId === this.session.playerId(),
+          );
 
           this.winResult.set({
             success: true,

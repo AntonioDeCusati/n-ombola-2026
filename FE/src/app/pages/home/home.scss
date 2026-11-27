@@ -1,7 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #f6f7f9;
+  background: var(--xmas-page-bg);
 }
 
 .page-container {
@@ -24,13 +24,13 @@
 .logo-title {
   font-size: 3.5rem;
   font-weight: 800;
-  color: #172033;
+  color: var(--xmas-ink);
 
   margin-bottom: 8px;
 }
 
 .christmas-subtitle {
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-size: 0.95rem;
   font-weight: 700;
@@ -52,7 +52,7 @@
   position: relative;
   padding: 24px;
   background: #fff;
-  border: 1px solid #dfe3ea;
+  border: 1px solid var(--xmas-frost);
   border-radius: 24px;
   box-shadow: 0 4px 10px rgb(15 23 42 / 4%);
 }
@@ -69,12 +69,12 @@
 
 .role-badge-player {
   color: white;
-  background: #f5008f;
+  background: var(--xmas-magenta);
 }
 
 .role-badge-host {
-  background: #eef2f6;
-  color: #667085;
+  background: var(--xmas-frost-light);
+  color: var(--xmas-muted);
   font-size: 0.75rem;
   padding: 4px 10px;
   border-radius: 8px;
@@ -92,35 +92,35 @@
 }
 
 .player-icon {
-  border: 2px solid #f5008f;
-  color: #f5008f;
+  border: 2px solid var(--xmas-magenta);
+  color: var(--xmas-magenta);
 }
 
 .host-icon {
-  border: 2px solid #cfd5df;
-  color: #74829a;
+  border: 2px solid var(--xmas-frost);
+  color: var(--xmas-muted);
 }
 
 .role-title {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #172033;
+  color: var(--xmas-ink);
 }
 
 .role-description {
   margin-top: 8px;
-  color: #667085;
+  color: var(--xmas-muted);
   line-height: 1.7;
   font-size: 1rem;
 }
 
 hr {
   margin: 24px 0;
-  color: #e8ecf2;
+  color: var(--xmas-frost-light);
 }
 
 .btn-player {
-  background: #f5008f;
+  background: var(--xmas-magenta);
   border: none;
   color: white;
   height: 56px;
@@ -130,13 +130,13 @@ hr {
 }
 
 .btn-player:hover {
-  background: #d9007d;
+  background: var(--xmas-magenta-deep);
 }
 
 .btn-host {
   background: white;
-  border: 1px solid #d7dce4;
-  color: #1f2937;
+  border: 1px solid var(--xmas-frost);
+  color: var(--xmas-ink);
   height: 56px;
   border-radius: 16px;
   font-size: 1.1rem;

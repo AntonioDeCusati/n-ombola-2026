@@ -1,35 +1,7 @@
 :host {
-
-  background:
-    radial-gradient(circle at top right,
-      rgba(236, 0, 140, .10),
-      transparent 30%),
-
-    radial-gradient(circle at bottom left,
-      rgba(255, 182, 193, .10),
-      transparent 30%),
-
-    #f9fafc;
-}
-
-:host::before {
-
-  content: '';
-
-  position: fixed;
-
-  inset: 0;
-
-  pointer-events: none;
-
-  background-image:
-    radial-gradient(rgba(255, 255, 255, .9) 1px,
-      transparent 1px);
-
-  background-size:
-    60px 60px;
-
-  opacity: .35;
+  display: block;
+  min-height: 100vh;
+  background: var(--xmas-page-bg);
 }
 
 .game-page {
@@ -71,11 +43,11 @@
 
   border-radius: 999px;
 
-  background: #fff5fa;
+  background: var(--xmas-magenta-soft);
 
-  border: 1px solid #ffd3ea;
+  border: 1px solid var(--xmas-magenta-tint);
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-weight: 700;
   font-size: .9rem;
@@ -88,14 +60,14 @@
   font-size: 3rem;
   font-weight: 800;
 
-  color: #172033;
+  color: var(--xmas-ink);
 }
 
 .hero-content p {
 
   margin: 8px 0 0;
 
-  color: #64748b;
+  color: var(--xmas-muted);
 
   font-size: 1.1rem;
 }
@@ -111,7 +83,7 @@
 
   border-radius: 14px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 }
@@ -139,9 +111,9 @@
   background:
     linear-gradient(135deg,
       #ffffff,
-      #fff4fa);
+      var(--xmas-magenta-soft));
 
-  border: 2px solid #ffd8ec;
+  border: 2px solid var(--xmas-magenta-tint);
 
   box-shadow:
     0 10px 30px rgba(236,
@@ -152,7 +124,7 @@
 
 .number-label {
 
-  color: #64748b;
+  color: var(--xmas-muted);
 
   font-size: .95rem;
   font-weight: 700;
@@ -167,7 +139,7 @@
 
   font-weight: 900;
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   text-shadow:
     0 0 10px rgba(236, 0, 140, .25),
@@ -182,7 +154,7 @@
 
   margin-top: 8px;
 
-  color: #64748b;
+  color: var(--xmas-muted);
 
   font-weight: 600;
 }
@@ -199,8 +171,8 @@
 
   background:
     linear-gradient(135deg,
-      #ff2ea5,
-      #ec008c);
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
 
   color: white;
 
@@ -239,7 +211,7 @@
   background: rgba(240, 0, 140, 0.08);
   border: 1px solid rgba(240, 0, 140, 0.15);
 
-  color: #f0008c;
+  color: var(--xmas-magenta);
   font-weight: 700;
 
   cursor: pointer;
@@ -266,7 +238,7 @@
 }
 
 .auto-title {
-  color: #ff008c;
+  color: var(--xmas-magenta);
   font-size: 0.9rem;
   font-weight: 700;
   text-align: center;
@@ -275,7 +247,7 @@
 .auto-countdown {
   margin-top: 6px;
 
-  color: #64748b;
+  color: var(--xmas-muted);
 
   font-size: 0.85rem;
   font-weight: 600;
@@ -289,7 +261,7 @@
   background: transparent;
   border: none;
 
-  color: #ff008c;
+  color: var(--xmas-magenta);
   font-weight: 700;
 
   cursor: pointer;
@@ -316,7 +288,7 @@
 
   border: 1px solid rgba(255, 0, 140, 0.12);
 
-  color: #ff008c;
+  color: var(--xmas-magenta);
 
   font-size: .85rem;
   font-weight: 700;
@@ -342,7 +314,7 @@
 
   padding: 28px;
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--xmas-frost);
 }
 
 .board-grid {
@@ -365,7 +337,7 @@
 
   border-radius: 16px;
 
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--xmas-frost);
 
   background: white;
 
@@ -378,10 +350,10 @@
 
   background:
     linear-gradient(135deg,
-      #ff2ea5,
-      #ec008c);
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
 
-  border-color: #ec008c;
+  border-color: var(--xmas-magenta);
 
   color: white;
 }
@@ -390,10 +362,10 @@
 
   background:
     linear-gradient(135deg,
-      #f59e0b,
-      #fbbf24);
+      var(--xmas-gold),
+      var(--xmas-gold));
 
-  border-color: #f59e0b;
+  border-color: var(--xmas-gold);
 
   color: white;
 
@@ -468,8 +440,8 @@
 
   background:
     linear-gradient(135deg,
-      #f59e0b,
-      #fbbf24);
+      var(--xmas-gold),
+      var(--xmas-gold));
 }
 
 .claim-badge {
@@ -480,11 +452,11 @@
 
   border-radius: 999px;
 
-  background: #fff5fa;
+  background: var(--xmas-magenta-soft);
 
-  border: 1px solid #ffd8ec;
+  border: 1px solid var(--xmas-magenta-tint);
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-weight: 700;
   font-size: .8rem;
@@ -499,7 +471,7 @@
 
   font-weight: 900;
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 }
 
 .claim-type {
@@ -514,8 +486,8 @@
 
   background:
     linear-gradient(135deg,
-      #ff2ea5,
-      #ec008c);
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
 
   -webkit-text-fill-color: transparent;
 }
@@ -523,12 +495,12 @@
 .claim-player {
   font-size: 1.15rem;
   margin-bottom: 20px;
-  color: #475467;
+  color: var(--xmas-ink-soft);
 }
 
 .player-name {
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-size: 1.3rem;
 
@@ -538,9 +510,9 @@
 .claim-alert {
   padding: 18px;
   border-radius: 16px;
-  background: #fff7ed;
-  border: 1px solid #fdba74;
-  color: #9a3412;
+  background: var(--xmas-gold-soft);
+  border: 1px solid var(--xmas-gold);
+  color: var(--xmas-gold-deep);
   margin-bottom: 28px;
 }
 
@@ -571,8 +543,8 @@
 
   background:
     linear-gradient(135deg,
-      #22c55e,
-      #16a34a);
+      var(--xmas-pine-bright),
+      var(--xmas-pine-bright));
 
   color: white;
 }
@@ -581,8 +553,8 @@
 
   background:
     linear-gradient(135deg,
-      #ef4444,
-      #dc2626);
+      var(--xmas-danger),
+      var(--xmas-danger));
 
   color: white;
 }

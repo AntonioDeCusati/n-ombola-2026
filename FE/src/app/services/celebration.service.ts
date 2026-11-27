@@ -1,0 +1,89 @@
+import { Injectable } from '@angular/core';
+import confetti from 'canvas-confetti';
+import { WinType } from '../models/tombola.models';
+
+// Stessi colori del tema natalizio (vedi styles.scss).
+const XMAS_COLORS = ['#ec008c', '#ff2ea5', '#17603a', '#1f8a4c', '#e8a400', '#ffffff'];
+
+// Sopra le modali di vincita (z-index 99999).
+const Z_INDEX = 100000;
+
+@Injectable({ providedIn: 'root' })
+export class CelebrationService {
+  private snowflake?: confetti.Shape;
+
+  /**
+   * Lancia i coriandoli per una vincita confermata.
+   * `highlight` rende l'effetto più ricco: per il vincitore stesso
+   * e per lo schermo del Banco.
+   */
+  celebrate(winType: WinType, highlight = false): void {
+    if (winType === 'tombola') {
+      this.grandFinale();
+      return;
+    }
+
+    this.burst(highlight ? 160 : 80);
+
+    if (highlight) {
+      setTimeout(() => this.sideCannons(), 250);
+    }
+  }
+
+  private burst(particleCount: number): void {
+    this.fire({
+      particleCount,
+      spread: 80,
+      startVelocity: 45,
+      origin: { x: 0.5, y: 0.6 },
+    });
+  }
+
+  private sideCannons(): void {
+    this.fire({ particleCount: 60, angle: 60, spread: 60, origin: { x: 0, y: 0.75 } });
+    this.fire({ particleCount: 60, angle: 120, spread: 60, origin: { x: 1, y: 0.75 } });
+  }
+
+  /** Tombola: tre secondi di cannoni laterali e stelle che piovono dall'alto. */
+  private grandFinale(): void {
+    const end = Date.now() + 3000;
+
+    const frame = () => {
+      this.fire({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0, y: 0.7 } });
+      this.fire({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1, y: 0.7 } });
+
+      if (Date.now() < end) {
+        requestAnimationFrame(frame);
+      }
+    };
+
+    this.burst(200);
+    frame();
+
+    setTimeout(() => {
+      this.fire({
+        particleCount: 120,
+        spread: 160,
+        startVelocity: 30,
+        gravity: 0.6,
+        scalar: 1.3,
+        origin: { x: 0.5, y: 0 },
+      });
+    }, 700);
+  }
+
+  private fire(options: confetti.Options): void {
+    confetti({
+      colors: XMAS_COLORS,
+      shapes: ['circle', 'square', 'star', this.getSnowflake()],
+      zIndex: Z_INDEX,
+      disableForReducedMotion: true,
+      ...options,
+    });
+  }
+
+  private getSnowflake(): confetti.Shape {
+    this.snowflake ??= confetti.shapeFromText({ text: '❄️', scalar: 2 });
+    return this.snowflake;
+  }
+}

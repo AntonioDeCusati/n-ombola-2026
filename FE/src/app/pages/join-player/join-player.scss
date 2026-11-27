@@ -1,15 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
-
-  background:
-    radial-gradient(circle at top right,
-      rgba(236, 0, 140, 0.08),
-      transparent 25%),
-    radial-gradient(circle at bottom left,
-      rgba(255, 255, 255, .9),
-      transparent 25%),
-    #f6f8fc;
+  background: var(--xmas-page-bg);
 }
 
 .snow-container {
@@ -147,7 +139,7 @@
   font-weight: 800;
   line-height: 1.1;
 
-  color: #172033;
+  color: var(--xmas-ink);
 }
 
 .subtitle {
@@ -162,12 +154,12 @@
   border-radius: 999px;
 
   background: linear-gradient(135deg,
-      #fff5fa,
-      #fff0f6);
+      var(--xmas-magenta-soft),
+      var(--xmas-magenta-soft));
 
-  border: 1px solid #ffd3ea;
+  border: 1px solid var(--xmas-magenta-tint);
 
-  color: #ec008c;
+  color: var(--xmas-magenta);
 
   font-weight: 700;
 }
@@ -197,8 +189,8 @@
   gap: 10px;
   border-radius: 999px;
   background: white;
-  border: 2px solid #98ebbb;
-  color: #059669;
+  border: 2px solid var(--xmas-pine-tint);
+  color: var(--xmas-pine-bright);
   font-weight: 700;
 }
 
@@ -211,8 +203,8 @@
   gap: 10px;
   border-radius: 999px;
   background: white;
-  border: 2px solid #ef4444;
-  color: #960505;
+  border: 2px solid var(--xmas-danger);
+  color: var(--xmas-danger-deep);
   font-weight: 700;
 }
 
@@ -250,7 +242,7 @@
 .keypad-card {
   background: white;
 
-  border: 1px solid #e4e8f0;
+  border: 1px solid var(--xmas-frost);
   border-radius: 32px;
 
   padding: 24px;
@@ -263,9 +255,9 @@
   background:
     linear-gradient(135deg,
       #fff,
-      #fff9fc);
+      var(--xmas-magenta-soft));
 
-  border-color: #ffd3ea;
+  border-color: var(--xmas-magenta-tint);
 }
 
 /* -------------------------------- */
@@ -279,13 +271,13 @@
 }
 
 .section-title {
-  color: #ec008c;
+  color: var(--xmas-magenta);
   font-size: 1rem;
   font-weight: 700;
 }
 
 .section-helper {
-  color: #74829a;
+  color: var(--xmas-muted);
   font-size: .95rem;
 }
 
@@ -311,19 +303,19 @@
 
   background: white;
 
-  border: 3px solid #dce4ef;
+  border: 3px solid var(--xmas-frost);
   border-radius: 20px;
 
   font-size: 3rem;
   font-weight: 700;
 
-  color: #172033;
+  color: var(--xmas-ink);
 }
 
 .digit-box.active {
-  border-color: #ec008c;
+  border-color: var(--xmas-magenta);
 
-  background: #fff5fa;
+  background: var(--xmas-magenta-soft);
 
   box-shadow:
     0 0 0 4px rgb(236 0 140 / 10%),
@@ -337,10 +329,10 @@
 
   border-radius: 16px;
 
-  background: #effcf4;
-  border: 2px solid #9ae6b4;
+  background: var(--xmas-pine-soft);
+  border: 2px solid var(--xmas-pine-tint);
 
-  color: #059669;
+  color: var(--xmas-pine-bright);
 
   font-weight: 600;
 }
@@ -352,7 +344,7 @@
 .name-label {
   margin-bottom: 12px;
 
-  color: #74829a;
+  color: var(--xmas-muted);
 
   font-size: 1rem;
   font-weight: 700;
@@ -364,7 +356,7 @@
 
   padding: 0 20px;
 
-  border: 2px solid #dce4ef;
+  border: 2px solid var(--xmas-frost);
   border-radius: 16px;
 
   font-size: 1.2rem;
@@ -373,7 +365,7 @@
 }
 
 .name-input:focus {
-  border-color: #ec008c;
+  border-color: var(--xmas-magenta);
 }
 
 /* -------------------------------- */
@@ -387,7 +379,7 @@
 }
 
 .info-card i {
-  color: #ec008c;
+  color: var(--xmas-magenta);
   font-size: 2rem;
 }
 
@@ -397,7 +389,7 @@
 
 .info-subtitle {
   margin-top: 4px;
-  color: #74829a;
+  color: var(--xmas-muted);
 }
 
 /* -------------------------------- */
@@ -416,7 +408,7 @@
 
   border-radius: 20px;
 
-  border: 2px solid #dce4ef;
+  border: 2px solid var(--xmas-frost);
   background: white;
 
   font-size: 1.8rem;
@@ -426,18 +418,18 @@
 }
 
 .key-btn:hover {
-  border-color: #ec008c;
+  border-color: var(--xmas-magenta);
 }
 
 .danger {
-  color: #ef4444;
-  border-color: #fecaca;
+  color: var(--xmas-danger);
+  border-color: var(--xmas-danger-tint);
 
-  background: #fff5f5;
+  background: var(--xmas-danger-soft);
 }
 
 .secondary {
-  background: #eef2f7;
+  background: var(--xmas-frost-light);
 }
 
 /* -------------------------------- */
@@ -454,8 +446,8 @@
   border-radius: 20px;
 
   background: linear-gradient(180deg,
-      #ff199f,
-      #ec008c);
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
 
   color: white;
 
@@ -493,7 +485,7 @@
 }
 
 .reset-button:hover {
-  color: #ec008c;
+  color: var(--xmas-magenta);
 }
 
 .room-not-found {
@@ -503,10 +495,10 @@
 
   border-radius: 16px;
 
-  background: #fef2f2;
-  border: 2px solid #fecaca;
+  background: var(--xmas-danger-soft);
+  border: 2px solid var(--xmas-danger-tint);
 
-  color: #dc2626;
+  color: var(--xmas-danger);
 
   font-weight: 600;
 }
