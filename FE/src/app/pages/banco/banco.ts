@@ -5,12 +5,13 @@ import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { UpperCasePipe } from '@angular/common';
 import { Room } from '../../models/tombola.models';
+import { LightGarland } from '../../components/light-garland/light-garland';
 @Component({
   selector: 'app-banco',
   standalone: true,
   templateUrl: './banco.html',
   styleUrl: './banco.scss',
-  imports: [UpperCasePipe],
+  imports: [UpperCasePipe, LightGarland],
 })
 export class Banco implements OnInit {
   private readonly socket = inject(SocketService);

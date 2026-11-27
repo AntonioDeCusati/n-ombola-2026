@@ -1,12 +1,11 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: var(--xmas-page-bg);
 }
 
 .bank-page {
   padding: 24px;
-  min-height: 100vh;
+  min-height: calc(100vh - 54px); // 54px: ghirlanda di lucine
 }
 
 /* ==========================================

@@ -1,0 +1,13 @@
+@for (flake of flakes; track $index) {
+  <span
+    class="flake"
+    [class.crystal]="flake.crystal"
+    [style.left.%]="flake.left"
+    [style.width.px]="flake.size"
+    [style.height.px]="flake.size"
+    [style.opacity]="flake.opacity"
+    [style.animation-duration.s]="flake.duration"
+    [style.animation-delay.s]="flake.delay"
+    [style.--drift]="flake.drift + 'px'"
+  ></span>
+}

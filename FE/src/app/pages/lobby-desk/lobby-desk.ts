@@ -4,12 +4,14 @@ import { Router } from '@angular/router';
 import { SocketService } from '../../services/socket.service';
 import { from } from 'rxjs';
 import { Room, Player } from '../../models/tombola.models';
+import { LightGarland } from '../../components/light-garland/light-garland';
 
 @Component({
   selector: 'app-lobby-desk',
   templateUrl: './lobby-desk.html',
   styleUrl: './lobby-desk.scss',
   standalone: true,
+  imports: [LightGarland],
 })
 export class LobbyDesk implements OnInit {
   private readonly socket = inject(SocketService);

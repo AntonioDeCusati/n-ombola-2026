@@ -1,0 +1,105 @@
+$slot: 64px;
+
+:host {
+  display: flex;
+  height: 54px;
+  overflow: hidden;
+  pointer-events: none;
+
+  // Il filo: un festone ripetuto ogni $slot, con il punto più basso al centro.
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24' viewBox='0 0 64 24'%3E%3Cpath d='M0 3Q32 26 64 3' fill='none' stroke='%23173d29' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")
+    0 0 / #{$slot} 24px repeat-x;
+}
+
+.slot {
+  flex: 0 0 $slot;
+  display: flex;
+  justify-content: center;
+  // Punto più basso del festone.
+  padding-top: 13px;
+}
+
+.bulb {
+  --bulb: var(--xmas-magenta);
+
+  position: relative;
+  width: 13px;
+  height: 20px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 70%), transparent 45%), var(--bulb);
+  transform: rotate(-8deg);
+  transform-origin: top center;
+
+  // Attacco della lampadina.
+  &::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 7px;
+    height: 6px;
+    border-radius: 2px;
+    background: #2b3a31;
+    transform: translateX(-50%);
+  }
+
+  // Alone luminoso: si anima solo l'opacità, che costa poco al browser.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--bulb) 0%, transparent 65%);
+    opacity: 0.55;
+    animation: twinkle 1.6s ease-in-out infinite alternate;
+  }
+}
+
+.slot:nth-child(even) .bulb {
+  transform: rotate(8deg);
+}
+
+// Quattro colori a rotazione, ciascuno con il suo ritmo.
+.slot:nth-child(4n + 1) .bulb {
+  --bulb: var(--xmas-magenta);
+}
+
+.slot:nth-child(4n + 2) .bulb {
+  --bulb: var(--xmas-gold);
+
+  &::after {
+    animation-delay: -0.4s;
+  }
+}
+
+.slot:nth-child(4n + 3) .bulb {
+  --bulb: var(--xmas-pine-bright);
+
+  &::after {
+    animation-delay: -0.8s;
+  }
+}
+
+.slot:nth-child(4n + 4) .bulb {
+  --bulb: var(--xmas-ice);
+
+  &::after {
+    animation-delay: -1.2s;
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+  }
+
+  to {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb::after {
+    animation: none;
+  }
+}

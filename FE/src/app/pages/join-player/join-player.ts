@@ -23,7 +23,6 @@ export class JoinPlayer implements OnInit{
   private readonly session = inject(GameSessionService);
   private readonly router = inject(Router);
 
-  protected readonly snowflakes = signal(Array.from({ length: 12 }));
   protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly connected = toSignal(
