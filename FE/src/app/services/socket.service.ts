@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import {
   Cartella,
   NumberExtractedEvent,
+  PlayerConnectionChangedEvent,
   PlayerJoinedEvent,
   Room,
   SocketResponse,
@@ -26,6 +27,7 @@ export class SocketService implements OnDestroy {
   private readonly winRejected$ = new Subject<{ rejected: WinClaim; room: Room }>();
   private readonly playerJoined$ = new Subject<PlayerJoinedEvent>();
   private readonly playerLeft$ = new Subject<{ playerId: string; room: Room }>();
+  private readonly playerConnectionChanged$ = new Subject<PlayerConnectionChangedEvent>();
   private readonly bankDisconnected$ = new Subject<{ room: Room }>();
   private readonly connectionChanged$ = new Subject<boolean>();
 
@@ -97,6 +99,10 @@ export class SocketService implements OnDestroy {
     return this.playerLeft$.asObservable();
   }
 
+  onPlayerConnectionChanged(): Observable<PlayerConnectionChangedEvent> {
+    return this.playerConnectionChanged$.asObservable();
+  }
+
   onBankDisconnected(): Observable<{ room: Room }> {
     return this.bankDisconnected$.asObservable();
   }
@@ -152,6 +158,7 @@ export class SocketService implements OnDestroy {
     forward('game:win-rejected', this.winRejected$);
     forward('room:player-joined', this.playerJoined$);
     forward('room:player-left', this.playerLeft$);
+    forward('room:player-connection-changed', this.playerConnectionChanged$);
     forward('bank:disconnected', this.bankDisconnected$);
   }
 

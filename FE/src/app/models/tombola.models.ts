@@ -11,6 +11,7 @@ export interface Cartella {
 export interface Player {
   id: string;
   name: string;
+  connected: boolean;
   cartellaId: number;
   joinedAt: number;
 }
@@ -66,5 +67,11 @@ export interface WinClaimedEvent {
 
 export interface PlayerJoinedEvent {
   player: Player;
+  room: Room;
+}
+
+export interface PlayerConnectionChangedEvent {
+  playerId: string;
+  connected: boolean;
   room: Room;
 }
