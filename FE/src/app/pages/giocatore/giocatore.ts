@@ -3,6 +3,7 @@ import { filter, from, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
+import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { WinType } from '../../models/tombola.models';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -16,7 +17,7 @@ import { UpperCasePipe } from '@angular/common';
   standalone: true,
   templateUrl: './giocatore.html',
   styleUrl: './giocatore.scss',
-  imports: [UpperCasePipe],
+  imports: [UpperCasePipe, NumberBauble],
 })
 export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);

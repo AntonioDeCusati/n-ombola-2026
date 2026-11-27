@@ -6,12 +6,15 @@ import { CelebrationService } from '../../services/celebration.service';
 import { UpperCasePipe } from '@angular/common';
 import { Room } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
+import { NumberBauble } from '../../components/number-bauble/number-bauble';
+
+const AUTO_EXTRACTION_SECONDS = 10;
 @Component({
   selector: 'app-banco',
   standalone: true,
   templateUrl: './banco.html',
   styleUrl: './banco.scss',
-  imports: [UpperCasePipe, LightGarland],
+  imports: [UpperCasePipe, LightGarland, NumberBauble],
 })
 export class Banco implements OnInit {
   private readonly socket = inject(SocketService);
@@ -23,7 +26,8 @@ export class Banco implements OnInit {
   protected readonly lastNumber = signal<number | null>(null);
   protected readonly loading = signal(false);
   protected readonly autoExtraction = signal(false);
-  protected readonly countdown = signal(10);
+  protected readonly autoExtractionSeconds = AUTO_EXTRACTION_SECONDS;
+  protected readonly countdown = signal(AUTO_EXTRACTION_SECONDS);
 
   private extractionInterval?: ReturnType<typeof setInterval>;
   private countdownInterval?: ReturnType<typeof setInterval>;
@@ -160,19 +164,19 @@ export class Banco implements OnInit {
 
   private startAutoExtraction(): void {
     this.autoExtraction.set(true);
-    this.countdown.set(10);
+    this.countdown.set(AUTO_EXTRACTION_SECONDS);
 
     this.countdownInterval = setInterval(() => {
       if (this.countdown() > 1) {
         this.countdown.update((value) => value - 1);
       } else {
-        this.countdown.set(10);
+        this.countdown.set(AUTO_EXTRACTION_SECONDS);
       }
     }, 1000);
 
     this.extractionInterval = setInterval(() => {
       this.extractNumber();
-    }, 10000);
+    }, AUTO_EXTRACTION_SECONDS * 1000);
   }
 
   private stopAutoExtraction(): void {

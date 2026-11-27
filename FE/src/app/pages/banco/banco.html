@@ -18,7 +18,7 @@
     <div class="last-number-card">
       <span class="number-label"> ULTIMO NUMERO ESTRATTO </span>
 
-      <div class="last-number">{{ lastNumber() ?? '--' }}</div>
+      <app-number-bauble [number]="lastNumber()" />
 
       <div class="number-counter">Estratti {{ extractedCount() }}/90</div>
       <button
@@ -35,6 +35,17 @@
         <div class="auto-countdown">
           ⏳ Prossimo numero tra {{ countdown() }}s
         </div>
+
+        <!-- Bastoncino di zucchero che si consuma fino alla prossima estrazione.
+             Ricreato a ogni estrazione per restare allineato al timer. -->
+        <span class="candy-track" aria-hidden="true">
+          @for (count of [extractedCount()]; track count) {
+          <span
+            class="candy-fill"
+            [style.animation-duration.s]="autoExtractionSeconds"
+          ></span>
+          }
+        </span>
       </button>
       } @if (!autoExtraction()) {
       <button class="auto-card inactive" (click)="toggleAutoExtraction()">
@@ -83,7 +94,7 @@
 
 <div class="modal-overlay">
   <div class="claim-modal">
-    <div class="claim-icon">🏆</div>
+    <div class="claim-icon"><span class="xmas-bell">🔔</span></div>
 
     <div class="claim-badge">VERIFICA VINCITA</div>
 

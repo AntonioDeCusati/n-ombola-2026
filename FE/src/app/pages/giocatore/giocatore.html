@@ -23,7 +23,7 @@
   <div class="hero-number-card">
     <div class="hero-label">ULTIMO NUMERO ESTRATTO</div>
 
-    <div class="hero-number">{{ extractedNumbers().at(-1) ?? '--' }}</div>
+    <app-number-bauble [number]="lastExtractedNumber()" />
 
     <div class="hero-subtitle">
       Numeri Marcati
@@ -79,6 +79,7 @@
       <div
         class="grid-cell"
         [class.marked]="isMarked(cell)"
+        [class.latest]="cell !== null && cell === lastExtractedNumber()"
         [class.empty]="cell === null"
       >
         @if (cell !== null) { {{ cell }} }
@@ -169,7 +170,7 @@
 
 <div class="modal-overlay">
   <div class="waiting-modal">
-    <div class="waiting-icon">🏆</div>
+    <div class="waiting-icon"><span class="xmas-bell">🔔</span></div>
 
     <h2>{{ pendingWin() | uppercase }}</h2>
 

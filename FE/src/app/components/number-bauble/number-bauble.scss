@@ -1,0 +1,124 @@
+:host {
+  --bauble-size: 240px;
+  --string: calc(var(--bauble-size) * 0.16);
+
+  display: flex;
+  justify-content: center;
+  // Spazio per il filo e l'attacco sopra la pallina.
+  padding-top: calc(var(--string) + 12px);
+}
+
+.bauble {
+  // Numeri dispari fucsia, pari verde abete.
+  --bauble: var(--xmas-magenta);
+  --bauble-deep: var(--xmas-magenta-deep);
+
+  position: relative;
+  width: var(--bauble-size);
+  height: var(--bauble-size);
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 60%) 0 7%, transparent 26%),
+    radial-gradient(circle at 50% 45%, var(--bauble) 50%, var(--bauble-deep) 100%);
+  box-shadow:
+    inset 0 calc(var(--bauble-size) * -0.07) calc(var(--bauble-size) * 0.15) rgb(0 0 0 / 18%),
+    0 calc(var(--bauble-size) * 0.07) calc(var(--bauble-size) * 0.16)
+      color-mix(in srgb, var(--bauble) 35%, transparent);
+
+  // Il perno del dondolio è il punto in cui il filo è appeso.
+  transform-origin: 50% calc(var(--string) * -1 - 12px);
+  animation: bauble-drop 1.6s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+
+  // Filo
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    width: 2px;
+    height: var(--string);
+    background: var(--xmas-gold-deep);
+    transform: translateX(-50%);
+  }
+
+  // Attacco dorato
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: calc(100% - 4px);
+    left: 50%;
+    width: calc(var(--bauble-size) * 0.2);
+    height: calc(var(--bauble-size) * 0.08);
+    border-radius: 6px 6px 3px 3px;
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 12%) 0 2px, transparent 2px 6px),
+      linear-gradient(90deg, var(--xmas-gold-deep), var(--xmas-gold) 45%, var(--xmas-gold-deep));
+    transform: translateX(-50%);
+  }
+}
+
+.bauble.pine {
+  --bauble: var(--xmas-pine-bright);
+  --bauble-deep: var(--xmas-pine);
+}
+
+// Prima della prima estrazione: pallina "di vetro" ferma.
+.bauble.waiting {
+  --bauble: var(--xmas-frost);
+  --bauble-deep: var(--xmas-muted-light);
+
+  animation: none;
+}
+
+.bauble-number {
+  font-family: var(--xmas-font-display);
+  font-size: calc(var(--bauble-size) * 0.42);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--xmas-white);
+  text-shadow: 0 3px 0 rgb(0 0 0 / 15%);
+}
+
+@keyframes bauble-drop {
+  0% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+
+  35% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+
+  50% {
+    transform: rotate(9deg);
+  }
+
+  65% {
+    transform: rotate(-6deg);
+  }
+
+  78% {
+    transform: rotate(3.5deg);
+  }
+
+  90% {
+    transform: rotate(-1.5deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bauble {
+    animation: none;
+  }
+}

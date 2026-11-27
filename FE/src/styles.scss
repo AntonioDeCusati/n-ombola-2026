@@ -83,10 +83,8 @@ h2,
 h3,
 h4,
 .btn,
-.last-number,
 .number-cell,
 .number-counter,
-.hero-number,
 .grid-cell,
 .digit-box,
 .room-code,
@@ -94,11 +92,96 @@ h4,
   font-family: var(--xmas-font-display);
 }
 
-.last-number,
 .number-cell,
-.hero-number,
 .grid-cell,
 .digit-box,
 .room-code {
   font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================
+   ANIMAZIONI CONDIVISE
+===================================================== */
+
+/* Campanella che suona: vincita in attesa di verifica. */
+.xmas-bell {
+  display: inline-block;
+  transform-origin: 50% 10%;
+  animation: xmas-bell-ring 1.8s ease-in-out infinite;
+}
+
+@keyframes xmas-bell-ring {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  10% {
+    transform: rotate(16deg);
+  }
+
+  20% {
+    transform: rotate(-14deg);
+  }
+
+  30% {
+    transform: rotate(10deg);
+  }
+
+  40% {
+    transform: rotate(-7deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+/* Slitta della tombola: creata da CelebrationService direttamente nel body,
+   per questo lo stile è globale. Attraversa lo schermo da destra a sinistra. */
+.xmas-sleigh {
+  position: fixed;
+  top: 16vh;
+  left: 100%;
+  z-index: 100001;
+
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+
+  animation: xmas-sleigh-ride 4.5s ease-in-out forwards;
+}
+
+@keyframes xmas-sleigh-ride {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(calc(-25vw - 25%), -5vh);
+  }
+
+  50% {
+    transform: translate(calc(-50vw - 50%), 2vh);
+  }
+
+  75% {
+    transform: translate(calc(-75vw - 75%), -4vh);
+  }
+
+  100% {
+    transform: translate(calc(-100vw - 100%), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bell {
+    animation: none;
+  }
+
+  .xmas-sleigh {
+    display: none;
+  }
 }

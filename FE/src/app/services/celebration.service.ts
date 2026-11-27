@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT, Injectable, inject } from '@angular/core';
 import confetti from 'canvas-confetti';
 import { WinType } from '../models/tombola.models';
 
@@ -10,6 +10,7 @@ const Z_INDEX = 100000;
 
 @Injectable({ providedIn: 'root' })
 export class CelebrationService {
+  private readonly document = inject(DOCUMENT);
   private snowflake?: confetti.Shape;
 
   /**
@@ -44,9 +45,14 @@ export class CelebrationService {
     this.fire({ particleCount: 60, angle: 120, spread: 60, origin: { x: 1, y: 0.75 } });
   }
 
-  /** Tombola: tre secondi di cannoni laterali e stelle che piovono dall'alto. */
+  /**
+   * Tombola: tre secondi di cannoni laterali, stelle che piovono dall'alto
+   * e la slitta che attraversa lo schermo.
+   */
   private grandFinale(): void {
     const end = Date.now() + 3000;
+
+    this.sleighRide();
 
     const frame = () => {
       this.fire({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0, y: 0.7 } });
@@ -70,6 +76,21 @@ export class CelebrationService {
         origin: { x: 0.5, y: 0 },
       });
     }, 700);
+  }
+
+  /** Stile e animazione in `.xmas-sleigh` (styles.scss). */
+  private sleighRide(): void {
+    // Senza animazione non arriverebbe mai `animationend` per rimuoverla.
+    if (this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const sleigh = this.document.createElement('div');
+    sleigh.className = 'xmas-sleigh';
+    sleigh.setAttribute('aria-hidden', 'true');
+    sleigh.textContent = '🦌🦌🛷✨';
+    sleigh.addEventListener('animationend', () => sleigh.remove(), { once: true });
+    this.document.body.appendChild(sleigh);
   }
 
   private fire(options: confetti.Options): void {
