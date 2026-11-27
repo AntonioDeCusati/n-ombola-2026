@@ -20,7 +20,7 @@ function createRoomState(roomId) {
     bankSocketId: null,
     extractedNumbers: [],
     assignedCartelle: new Map(), // playerId -> cartellaId
-    players: new Map(), // playerId -> { id, name, socketId, cartellaId, joinedAt }
+    players: new Map(), // playerId -> { id, name, socketId, connected, cartellaId, joinedAt }
     pendingWinClaim: null,
     claimedWins: [], // { type, playerId, playerName, row, numberAtWin, timestamp }
     createdAt: Date.now(),
@@ -74,6 +74,7 @@ export function joinRoom(roomId, playerName, socketId) {
     id: playerId,
     name: playerName || `Giocatore ${room.players.size + 1}`,
     socketId,
+    connected: true,
     cartellaId,
     joinedAt: Date.now(),
   });
@@ -216,11 +217,16 @@ export function removePlayer(roomId, playerId) {
   room.assignedCartelle.delete(playerId);
 }
 
-export function removePlayerBySocket(socketId) {
+/**
+ il giocatore mantiene playerId e cartella e può
+ * riconnettersi entro il periodo di tolleranza.
+ */
+export function markDisconnectedBySocket(socketId) {
   for (const [roomId, room] of rooms) {
     for (const [playerId, player] of room.players) {
       if (player.socketId === socketId) {
-        removePlayer(roomId, playerId);
+        player.socketId = null;
+        player.connected = false;
         return { roomId, playerId, room: serializeRoom(room) };
       }
     }
@@ -232,12 +238,26 @@ export function removePlayerBySocket(socketId) {
   return null;
 }
 
+/**
+ * Rimuove il giocatore solo se è ancora disconnesso (non si è riconnesso
+ * nel frattempo). Restituisce la stanza aggiornata, oppure null se non
+ * è stato rimosso nessuno.
+ */
+export function removePlayerIfDisconnected(roomId, playerId) {
+  const room = rooms.get(roomId);
+  const player = room?.players.get(playerId);
+  if (!player || player.connected) return null;
+  removePlayer(roomId, playerId);
+  return serializeRoom(room);
+}
+
 export function updatePlayerSocket(roomId, playerId, socketId) {
   const room = rooms.get(roomId);
   if (!room) return false;
   const player = room.players.get(playerId);
   if (!player) return false;
   player.socketId = socketId;
+  player.connected = true;
   return true;
 }
 
@@ -249,6 +269,7 @@ function serializeRoom(room) {
     players: Array.from(room.players.values()).map((p) => ({
       id: p.id,
       name: p.name,
+      connected: p.connected,
       cartellaId: p.cartellaId,
       joinedAt: p.joinedAt,
     })),

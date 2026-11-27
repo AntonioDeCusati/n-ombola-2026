@@ -61,6 +61,7 @@ Server su `http://localhost:3000`
 | `game:finished`          | `{ room }`                                   |
 | `room:player-joined`     | `{ player, room }`                           |
 | `room:player-left`       | `{ playerId, room }`                         |
+| `room:player-connection-changed` | `{ playerId, connected, room }`      |
 | `bank:disconnected`      | `{ room }`                                   |
 
 ## Regole di gioco
