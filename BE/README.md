@@ -68,7 +68,7 @@ Server su `http://localhost:3000`
 
 - **Cartelle illimitate**: ogni giocatore riceve una cartella generata all'ingresso (3×9, 15 numeri, regole ufficiali), unica nella stanza
 - **Codice stanza**: 4 cifre univoche
-- **Debounce estrazioni**: 2.5 secondi
+- **Pausa tra estrazioni**: 2 secondi (`debounceMs` nella stanza; il Banco la mostra come conto alla rovescia)
 - **Vincite**: ambo (2), terna (3), quaterna (4), cinquina (5), tombola (15 numeri)
 - Reclamo vincita → stato `paused` → banco conferma/rifiuta
 - Tombola confermata → partita `finished`

@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { filter, finalize, from, tap } from 'rxjs';
+import { from } from 'rxjs';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { BankSessionService } from '../../services/bank-session.service';
@@ -15,7 +15,23 @@ import { ChristmasFinale } from '../../components/christmas-finale/christmas-fin
 import { FINALE_DELAY_MS, avatarOfPlayer, finaleWins } from '../../utils/xmas';
 import { WinTypePipe } from '../../utils/win-type.pipe';
 
-const AUTO_EXTRACTION_SECONDS = 10;
+// Velocità dell'estrazione automatica. Il minimo (5s) lascia il tempo di vedere
+// la pallina e la casella sul tabellone prima del numero successivo.
+const AUTO_SPEED_OPTIONS = [5, 8, 10, 15] as const;
+const DEFAULT_AUTO_SECONDS = 10;
+const AUTO_SPEED_KEY = 'tombola_auto_seconds';
+
+// Se la stanza non comunica la pausa tra estrazioni (non dovrebbe succedere).
+const FALLBACK_PAUSE_MS = 2000;
+
+function loadAutoSeconds(): number {
+  const saved = Number(localStorage.getItem(AUTO_SPEED_KEY));
+  return (AUTO_SPEED_OPTIONS as readonly number[]).includes(saved) ? saved : DEFAULT_AUTO_SECONDS;
+}
+
+/** Esito di una richiesta di estrazione. */
+type ExtractionResult = 'ok' | 'wait' | 'finished' | 'error';
+
 @Component({
   selector: 'app-banco',
   standalone: true,
@@ -38,21 +54,35 @@ export class Banco implements OnInit {
   private readonly celebration = inject(CelebrationService);
   protected readonly sound = inject(SoundService);
   private finaleTimer?: ReturnType<typeof setTimeout>;
+  private autoTimer?: ReturnType<typeof setTimeout>;
+  private countdownTimer?: ReturnType<typeof setInterval>;
+  private cooldownTimer?: ReturnType<typeof setInterval>;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.finaleTimer));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.finaleTimer);
+      this.clearAutoTimers();
+      clearInterval(this.cooldownTimer);
+    });
   }
 
   protected readonly room = signal<Room | null>(null);
   protected readonly extractedNumbers = signal<number[]>([]);
   protected readonly lastNumber = signal<number | null>(null);
   protected readonly loading = signal(false);
-  protected readonly autoExtraction = signal(false);
-  protected readonly autoExtractionSeconds = AUTO_EXTRACTION_SECONDS;
-  protected readonly countdown = signal(AUTO_EXTRACTION_SECONDS);
 
-  private extractionInterval?: ReturnType<typeof setInterval>;
-  private countdownInterval?: ReturnType<typeof setInterval>;
+  // Estrazione automatica
+  protected readonly autoExtraction = signal(false);
+  protected readonly autoSpeedOptions = AUTO_SPEED_OPTIONS;
+  protected readonly autoSeconds = signal(loadAutoSeconds());
+  protected readonly countdown = signal(this.autoSeconds());
+  // Cambia a ogni ciclo: serve a far ripartire il bastoncino di zucchero.
+  protected readonly cycle = signal(0);
+
+  // Pausa minima tra due estrazioni (la decide il server)
+  protected readonly cooldownMs = signal(0);
+  protected readonly cooldownSeconds = computed(() => Math.ceil(this.cooldownMs() / 1000));
+
   protected readonly boardNumbers = Array.from({ length: 90 }, (_, i) => i + 1);
   protected readonly exitDialogOpen = signal(false);
   protected readonly finaleOpen = signal(false);
@@ -133,34 +163,69 @@ export class Banco implements OnInit {
     return this.extractedNumbers().includes(number);
   }
 
+  /** Estrazione manuale: il pulsante è già disabilitato durante la pausa. */
   protected extractNumber(): void {
-    const roomId = this.room()?.id;
-    if (!roomId) {
-      return;
-    }
+    void this.requestExtraction();
+  }
 
-    if (this.pendingWinClaim()) {
-      return;
+  /**
+   * Chiede un numero al server. Il ritmo lo decide il server (`debounceMs`):
+   * dopo ogni estrazione parte il conto alla rovescia, e se il server risponde
+   * comunque DEBOUNCE si usa il suo `waitMs`.
+   */
+  private async requestExtraction(): Promise<ExtractionResult> {
+    const roomId = this.room()?.id;
+
+    if (!roomId || this.pendingWinClaim() || this.loading() || this.cooldownMs() > 0) {
+      return 'wait';
     }
 
     this.loading.set(true);
 
-    from(this.socket.extractNumber(roomId))
-      .pipe(
-        filter((response) => !!response && response.success),
-        tap((response) => {
-          if (response.number) {
-            this.lastNumber.set(response.number);
-          }
-          if (response.extractedNumbers) {
-            this.extractedNumbers.set(response.extractedNumbers);
-          }
-        }),
-        finalize(() => {
-          this.loading.set(false);
-        }),
-      )
-      .subscribe();
+    try {
+      const response = await this.socket.extractNumber(roomId);
+
+      if (response?.success) {
+        if (response.number) {
+          this.lastNumber.set(response.number);
+        }
+        if (response.extractedNumbers) {
+          this.extractedNumbers.set(response.extractedNumbers);
+        }
+        this.startCooldown(this.room()?.debounceMs ?? FALLBACK_PAUSE_MS);
+        return 'ok';
+      }
+
+      if (response?.error === 'DEBOUNCE') {
+        this.startCooldown(response.waitMs ?? this.room()?.debounceMs ?? FALLBACK_PAUSE_MS);
+        return 'wait';
+      }
+
+      return response?.error === 'ALL_EXTRACTED' ? 'finished' : 'error';
+    } catch {
+      return 'error';
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  /** Conto alla rovescia della pausa tra estrazioni. */
+  private startCooldown(ms: number): void {
+    clearInterval(this.cooldownTimer);
+
+    const end = Date.now() + ms;
+    this.cooldownMs.set(ms);
+
+    this.cooldownTimer = setInterval(() => {
+      const left = end - Date.now();
+
+      if (left <= 0) {
+        clearInterval(this.cooldownTimer);
+        this.cooldownMs.set(0);
+      } else {
+        this.cooldownMs.set(left);
+      }
+    }, 200);
   }
 
   /** "Esci" chiede cosa fare della stanza. */
@@ -249,32 +314,66 @@ export class Banco implements OnInit {
     });
   }
 
+  /** Cambia la velocità dell'estrazione automatica (salvata nel browser). */
+  protected setAutoSpeed(seconds: number): void {
+    if (!(AUTO_SPEED_OPTIONS as readonly number[]).includes(seconds)) {
+      return;
+    }
+
+    this.autoSeconds.set(seconds);
+    localStorage.setItem(AUTO_SPEED_KEY, String(seconds));
+
+    // Se è già in corso, il nuovo ritmo vale da subito.
+    if (this.autoExtraction()) {
+      this.runAutoCycle();
+    }
+  }
+
   private startAutoExtraction(): void {
     this.autoExtraction.set(true);
-    this.countdown.set(AUTO_EXTRACTION_SECONDS);
+    this.runAutoCycle();
+  }
 
-    this.countdownInterval = setInterval(() => {
-      if (this.countdown() > 1) {
-        this.countdown.update((value) => value - 1);
-      } else {
-        this.countdown.set(AUTO_EXTRACTION_SECONDS);
-      }
+  /**
+   * Un ciclo = attesa, estrazione, poi il ciclo successivo. Il successivo parte
+   * solo dopo la risposta del server, così conto alla rovescia ed estrazioni
+   * restano sempre allineati e un errore non si accumula.
+   */
+  private runAutoCycle(): void {
+    this.clearAutoTimers();
+
+    const seconds = this.autoSeconds();
+    this.countdown.set(seconds);
+    this.cycle.update((value) => value + 1);
+
+    // Solo grafica: non scende sotto 1 finché l'estrazione non è avvenuta.
+    this.countdownTimer = setInterval(() => {
+      this.countdown.update((value) => Math.max(1, value - 1));
     }, 1000);
 
-    this.extractionInterval = setInterval(() => {
-      this.extractNumber();
-    }, AUTO_EXTRACTION_SECONDS * 1000);
+    this.autoTimer = setTimeout(async () => {
+      const result = await this.requestExtraction();
+
+      if (!this.autoExtraction()) {
+        return;
+      }
+
+      if (result === 'finished') {
+        this.stopAutoExtraction();
+        return;
+      }
+
+      this.runAutoCycle();
+    }, seconds * 1000);
   }
 
   private stopAutoExtraction(): void {
     this.autoExtraction.set(false);
+    this.clearAutoTimers();
+  }
 
-    if (this.extractionInterval) {
-      clearInterval(this.extractionInterval);
-    }
-
-    if (this.countdownInterval) {
-      clearInterval(this.countdownInterval);
-    }
+  private clearAutoTimers(): void {
+    clearTimeout(this.autoTimer);
+    clearInterval(this.countdownTimer);
   }
 }

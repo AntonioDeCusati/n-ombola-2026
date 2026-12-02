@@ -347,6 +347,7 @@ app-number-bauble {
 .auto-card:not(.inactive) {
   position: relative;
   overflow: hidden;
+  gap: 10px;
   padding-bottom: 16px;
 }
 
@@ -783,5 +784,50 @@ app-number-bauble {
   &:focus-visible {
     outline: 3px solid var(--xmas-gold);
     outline-offset: 3px;
+  }
+}
+
+// Scelta del ritmo dell'estrazione automatica.
+.speed-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  margin-top: 4px;
+}
+
+.speed-label {
+  margin-right: 4px;
+
+  font-size: .85rem;
+  color: var(--xmas-muted);
+}
+
+.speed-option {
+  min-width: 46px;
+  padding: 6px 12px;
+
+  border: 1px solid var(--xmas-frost);
+  border-radius: 999px;
+
+  font-family: var(--xmas-font-display);
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--xmas-ink-soft);
+
+  background: var(--xmas-white);
+  cursor: pointer;
+
+  &.selected {
+    border-color: var(--xmas-magenta);
+    color: var(--xmas-white);
+    background: var(--xmas-magenta);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--xmas-gold);
+    outline-offset: 2px;
   }
 }

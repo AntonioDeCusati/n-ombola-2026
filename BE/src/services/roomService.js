@@ -3,7 +3,9 @@ import { generateCartella, cartellaKey } from './cartellaService.js';
 import { validateWin, getWinTypes } from './winValidator.js';
 
 const rooms = new Map();
-const EXTRACTION_DEBOUNCE_MS = 2500;
+// Pausa minima tra due estrazioni: il tempo perché l'animazione della pallina finisca.
+// Il valore arriva ai client in `room.debounceMs`, che lo usano per il conto alla rovescia.
+const EXTRACTION_DEBOUNCE_MS = 2000;
 
 function generateRoomCode() {
   let code;

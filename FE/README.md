@@ -83,7 +83,7 @@ const res = await this.socket.rejoinBankRoom('1234');
 // 3. Avvia partita (almeno 1 giocatore in stanza)
 const res = await this.socket.startGame(roomId);
 
-// 4. Estrai numero (debounce 2.5s tra estrazioni)
+// 4. Estrai numero (pausa di 2s tra estrazioni, vedi room.debounceMs)
 const res = await this.socket.extractNumber(roomId);
 if (!res.success && res.error === 'DEBOUNCE') {
   console.log('Aspetta', res.waitMs, 'ms');
@@ -179,7 +179,7 @@ Definiti in `src/app/models/tombola.models.ts`:
 Banco: createRoom() → comunica room.id (4 cifre)
 Giocatore: joinRoom(id, nome) → riceve cartella random
 Banco: startGame(id)
-Banco: extractNumber(id) ogni ~2.5s
+Banco: extractNumber(id) ogni ~2s o più
 Giocatore: claimWin(id, playerId, tipo) → status = paused
 Banco: confirmWin(id) o rejectWin(id) → riprende o finisce (tombola)
 ```
