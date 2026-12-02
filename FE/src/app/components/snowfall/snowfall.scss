@@ -19,6 +19,23 @@
   animation-iteration-count: infinite;
 }
 
+// Di notte i fiocchi sono bianchi e luminosi su un cielo scuro.
+:host(.night) {
+  background:
+    radial-gradient(circle at 50% 0%, rgb(236 0 140 / 30%), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgb(23 96 58 / 55%), transparent 60%),
+    linear-gradient(#0b1124, var(--xmas-ink));
+}
+
+:host(.night) .flake:not(.crystal) {
+  background: var(--xmas-white);
+  box-shadow: 0 0 8px rgb(255 255 255 / 70%);
+}
+
+:host(.night) .crystal {
+  filter: brightness(1.6) drop-shadow(0 0 3px rgb(255 255 255 / 60%));
+}
+
 .crystal {
   border-radius: 0;
   box-shadow: none;

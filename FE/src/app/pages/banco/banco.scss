@@ -748,3 +748,40 @@ app-number-bauble {
     outline-offset: 2px;
   }
 }
+
+// Pulsanti della schermata di chiusura, sul cielo notturno.
+.finale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.finale-btn {
+  padding: 14px 28px;
+
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+
+  font-family: var(--xmas-font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: white;
+
+  background: rgb(255 255 255 / 10%);
+  cursor: pointer;
+
+  &.primary {
+    border-color: transparent;
+    background:
+      linear-gradient(135deg,
+        var(--xmas-magenta-bright),
+        var(--xmas-magenta));
+    box-shadow: 0 8px 24px rgb(236 0 140 / 45%);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--xmas-gold);
+    outline-offset: 3px;
+  }
+}

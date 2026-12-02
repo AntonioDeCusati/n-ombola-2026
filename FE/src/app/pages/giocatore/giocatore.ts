@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { filter, from, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
@@ -6,7 +6,14 @@ import { CelebrationService } from '../../services/celebration.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
 import { WinType } from '../../models/tombola.models';
-import { WIN_TYPES, avatarOfPlayer, playerAvatar } from '../../utils/xmas';
+import {
+  FINALE_DELAY_MS,
+  WIN_TYPES,
+  avatarOfPlayer,
+  finaleWins,
+  playerAvatar,
+} from '../../utils/xmas';
+import { ChristmasFinale } from '../../components/christmas-finale/christmas-finale';
 import { WinTypePipe } from '../../utils/win-type.pipe';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -45,13 +52,18 @@ const NOTICES = {
   standalone: true,
   templateUrl: './giocatore.html',
   styleUrl: './giocatore.scss',
-  imports: [UpperCasePipe, NumberBauble, WinTypePipe, XmasDialog],
+  imports: [UpperCasePipe, NumberBauble, WinTypePipe, XmasDialog, ChristmasFinale],
 })
 export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);
   private readonly socket = inject(SocketService);
   private readonly router = inject(Router);
   private readonly celebration = inject(CelebrationService);
+  private finaleTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.finaleTimer));
+  }
 
   protected readonly room = this.session.room;
   protected readonly cartella = this.session.cartella;
@@ -72,6 +84,16 @@ export class Giocatore implements OnInit {
 
   /** Avviso a pieno schermo quando la stanza non è più disponibile. */
   protected readonly notice = signal<Notice | null>(null);
+
+  /**
+   * Schermata di chiusura: compare a tombola assegnata, ma solo dopo che
+   * il giocatore ha chiuso la modale della vincita.
+   */
+  protected readonly showFinale = computed(
+    () => this.room()?.status === 'finished' && !this.winResult(),
+  );
+
+  protected readonly finaleEntries = computed(() => finaleWins(this.room()));
 
   protected readonly myAvatar = computed(() => playerAvatar(this.cartella()?.id));
 
@@ -322,6 +344,17 @@ export class Giocatore implements OnInit {
             playerName: claim.playerName,
             winType: claim.type,
           });
+
+          // Come sul Banco, dopo coriandoli e slitta gli auguri compaiono da soli:
+          // chiudere la modale con "Continua" salta l'attesa.
+          if (claim.type === 'tombola') {
+            clearTimeout(this.finaleTimer);
+            this.finaleTimer = setTimeout(() => {
+              if (this.winResult()?.winType === 'tombola') {
+                this.winResult.set(null);
+              }
+            }, FINALE_DELAY_MS);
+          }
         }),
       )
       .subscribe();
@@ -351,8 +384,22 @@ export class Giocatore implements OnInit {
   private listenRoomClosed(): void {
     this.socket
       .onRoomClosed()
-      .pipe(tap(() => this.notice.set(NOTICES.roomClosed)))
+      // A partita conclusa il Banco può chiudere la stanza: la schermata di
+      // chiusura resta com'è, non serve un avviso sopra gli auguri.
+      .pipe(
+        tap(() => {
+          if (!this.showFinale()) {
+            this.notice.set(NOTICES.roomClosed);
+          }
+        }),
+      )
       .subscribe();
+  }
+
+  /** Dalla schermata di chiusura si torna alla Home e la sessione si butta. */
+  protected leaveFinale(): void {
+    this.session.clearSession();
+    this.router.navigate(['/']);
   }
 
   /** L'avviso è un vicolo cieco: la sessione si butta e si torna alla Home. */

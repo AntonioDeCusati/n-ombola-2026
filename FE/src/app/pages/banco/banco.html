@@ -159,3 +159,17 @@
   (stay)="stay()"
 />
 }
+
+@if (finaleOpen()) {
+<app-christmas-finale [wins]="finaleEntries()">
+  <div finale-actions class="finale-actions">
+    <button type="button" class="finale-btn primary" (click)="newSession()">
+      🎁 Nuova sessione
+    </button>
+
+    <button type="button" class="finale-btn" (click)="closeRoom()">
+      🏠 Chiudi la stanza
+    </button>
+  </div>
+</app-christmas-finale>
+}

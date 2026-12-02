@@ -201,10 +201,22 @@
 
     }
 
-    <button class="result-btn" (click)="winResult.set(null)">Chiudi</button>
+    <button class="result-btn" (click)="winResult.set(null)">
+      {{ result.success && result.winType === 'tombola' ? 'Continua' : 'Chiudi' }}
+    </button>
   </div>
 </div>
 
+}
+
+@if (showFinale()) {
+<app-christmas-finale [wins]="finaleEntries()">
+  <div finale-actions>
+    <button type="button" class="finale-btn" (click)="leaveFinale()">
+      🏠 Torna alla Home
+    </button>
+  </div>
+</app-christmas-finale>
 }
 
 @if (notice(); as n) {

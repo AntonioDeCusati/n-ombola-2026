@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 interface Flake {
   left: number;
@@ -27,8 +27,12 @@ function between(min: number, max: number): number {
   templateUrl: './snowfall.html',
   styleUrl: './snowfall.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.night]': 'night()' },
 })
 export class Snowfall {
+  /** Cielo notturno con fiocchi luminosi, per la schermata di chiusura. */
+  readonly night = input(false);
+
   protected readonly flakes: Flake[] = Array.from({ length: FLAKE_COUNT }, (_, i) => {
     // Un fiocco su quattro è un cristallo disegnato, gli altri sono soffici puntini.
     const crystal = i % 4 === 0;

@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { filter, finalize, from, tap } from 'rxjs';
 import { SocketService } from '../../services/socket.service';
@@ -11,7 +11,8 @@ import { LightGarland } from '../../components/light-garland/light-garland';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { RoomExitDialog } from '../../components/room-exit-dialog/room-exit-dialog';
 import { MiniCartella } from '../../components/mini-cartella/mini-cartella';
-import { avatarOfPlayer } from '../../utils/xmas';
+import { ChristmasFinale } from '../../components/christmas-finale/christmas-finale';
+import { FINALE_DELAY_MS, avatarOfPlayer, finaleWins } from '../../utils/xmas';
 import { WinTypePipe } from '../../utils/win-type.pipe';
 
 const AUTO_EXTRACTION_SECONDS = 10;
@@ -27,6 +28,7 @@ const AUTO_EXTRACTION_SECONDS = 10;
     WinTypePipe,
     RoomExitDialog,
     MiniCartella,
+    ChristmasFinale,
   ],
 })
 export class Banco implements OnInit {
@@ -35,6 +37,11 @@ export class Banco implements OnInit {
   private readonly bankSession = inject(BankSessionService);
   private readonly celebration = inject(CelebrationService);
   protected readonly sound = inject(SoundService);
+  private finaleTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.finaleTimer));
+  }
 
   protected readonly room = signal<Room | null>(null);
   protected readonly extractedNumbers = signal<number[]>([]);
@@ -48,6 +55,9 @@ export class Banco implements OnInit {
   private countdownInterval?: ReturnType<typeof setInterval>;
   protected readonly boardNumbers = Array.from({ length: 90 }, (_, i) => i + 1);
   protected readonly exitDialogOpen = signal(false);
+  protected readonly finaleOpen = signal(false);
+
+  protected readonly finaleEntries = computed(() => finaleWins(this.room()));
 
   protected readonly extractedCount = computed(
     () => this.extractedNumbers().length,
@@ -83,6 +93,11 @@ export class Banco implements OnInit {
         }
 
         this.room.set(response.room);
+
+        // Rientro in una partita già conclusa: si va dritti agli auguri.
+        if (response.room.status === 'finished') {
+          this.finaleOpen.set(true);
+        }
 
         this.extractedNumbers.set(response.room.extractedNumbers);
 
@@ -212,6 +227,10 @@ export class Banco implements OnInit {
         // Il Banco va sul proiettore: effetto sempre pieno.
         this.celebration.celebrate(response.claim.type, true);
         this.sound.win(response.claim.type);
+
+        if (response.claim.type === 'tombola') {
+          this.finaleTimer = setTimeout(() => this.finaleOpen.set(true), FINALE_DELAY_MS);
+        }
       }
     });
   }

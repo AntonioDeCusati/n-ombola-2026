@@ -1,0 +1,42 @@
+<div class="finale" role="dialog" aria-modal="true" aria-labelledby="finale-title">
+  <app-snowfall [night]="true" />
+
+  <div class="stars" aria-hidden="true"></div>
+
+  <app-light-garland class="garland" />
+
+  <div class="content">
+    <h1 id="finale-title" class="greeting">
+      <span class="greeting-main">Buon Natale</span>
+      <span class="greeting-sub">e felici feste!</span>
+    </h1>
+
+    <p class="thanks">
+      Grazie a tutti per aver giocato alla Tombola Natalizia Nesea 2026.
+    </p>
+
+    @if (wins().length > 0) {
+    <section class="honor" aria-label="Albo d'oro">
+      <h2>Albo d'oro</h2>
+
+      <ul>
+        @for (win of wins(); track $index) {
+        <li>
+          <span class="prize">{{ win.type | winType }}</span>
+          <span class="winner">{{ win.avatar }} {{ win.playerName }}</span>
+        </li>
+        }
+      </ul>
+    </section>
+    }
+
+    <div class="actions">
+      <ng-content select="[finale-actions]" />
+    </div>
+  </div>
+
+  <div class="scenery" aria-hidden="true">
+    <div class="snow-bank"></div>
+    <app-xmas-scene class="ground" />
+  </div>
+</div>

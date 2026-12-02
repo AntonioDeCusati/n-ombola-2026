@@ -41,3 +41,29 @@ export function avatarOfPlayer(room: Room | null, playerId: string | null | unde
 
   return playerAvatar(player?.cartellaId);
 }
+
+/**
+ * Dopo la conferma della tombola: il tempo di coriandoli (circa 4s), slitta (4,5s)
+ * e jingle (4s) prima degli auguri finali. Vale per Banco e Giocatori.
+ */
+export const FINALE_DELAY_MS = 6500;
+
+/** Una riga dell'albo d'oro nella schermata di chiusura. */
+export interface FinaleWin {
+  type: WinType;
+  playerName: string;
+  avatar: string;
+}
+
+/** Le vincite confermate della stanza, in ordine di gioco, per l'albo d'oro. */
+export function finaleWins(room: Room | null): FinaleWin[] {
+  if (!room) {
+    return [];
+  }
+
+  return room.claimedWins.map((win) => ({
+    type: win.type,
+    playerName: win.playerName,
+    avatar: avatarOfPlayer(room, win.playerId),
+  }));
+}
