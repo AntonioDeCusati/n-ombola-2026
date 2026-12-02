@@ -24,8 +24,6 @@ Server su `http://localhost:3000`
 | Metodo | Endpoint              | Descrizione                    |
 |--------|-----------------------|--------------------------------|
 | GET    | `/api/health`         | Health check                   |
-| GET    | `/api/cartelle/count` | Numero cartelle disponibili    |
-| GET    | `/api/cartelle`       | Lista ID cartelle              |
 | GET    | `/api/win-types`      | Tipi vincita supportati        |
 | GET    | `/api/rooms/:roomId`  | Stato stanza (snapshot)        |
 
@@ -68,7 +66,7 @@ Server su `http://localhost:3000`
 
 ## Regole di gioco
 
-- **50 cartelle** statiche in `src/data/cartelle.json` (generabili con `npm run generate-cartelle`)
+- **Cartelle illimitate**: ogni giocatore riceve una cartella generata all'ingresso (3×9, 15 numeri, regole ufficiali), unica nella stanza
 - **Codice stanza**: 4 cifre univoche
 - **Debounce estrazioni**: 2.5 secondi
 - **Vincite**: ambo (2), terna (3), quaterna (4), cinquina (5), tombola (15 numeri)
@@ -80,13 +78,12 @@ Server su `http://localhost:3000`
 ```
 BE/
 ├── src/
-│   ├── data/cartelle.json      # 50 cartelle statiche
 │   ├── routes/api.js           # REST endpoints
 │   ├── services/
-│   │   ├── cartellaService.js
+│   │   ├── cartellaService.js   # generazione cartelle
 │   │   ├── roomService.js
 │   │   └── winValidator.js
 │   ├── socket/handlers.js      # WebSocket handlers
 │   └── index.js
-└── scripts/generate-cartelle.js
+└── package.json
 ```

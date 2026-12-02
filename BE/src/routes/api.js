@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { getAllCartelle, getCartellaCount } from '../services/cartellaService.js';
 import { getRoom } from '../services/roomService.js';
 import { getWinTypes } from '../services/winValidator.js';
 
@@ -7,14 +6,6 @@ const router = Router();
 
 router.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: Date.now() });
-});
-
-router.get('/cartelle/count', (_req, res) => {
-  res.json({ count: getCartellaCount() });
-});
-
-router.get('/cartelle', (_req, res) => {
-  res.json({ cartelle: getAllCartelle().map(({ id }) => ({ id })) });
 });
 
 router.get('/win-types', (_req, res) => {

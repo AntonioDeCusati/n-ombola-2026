@@ -9,6 +9,7 @@ import { Room } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { RoomExitDialog } from '../../components/room-exit-dialog/room-exit-dialog';
+import { MiniCartella } from '../../components/mini-cartella/mini-cartella';
 import { avatarOfPlayer } from '../../utils/xmas';
 import { WinTypePipe } from '../../utils/win-type.pipe';
 
@@ -18,7 +19,14 @@ const AUTO_EXTRACTION_SECONDS = 10;
   standalone: true,
   templateUrl: './banco.html',
   styleUrl: './banco.scss',
-  imports: [UpperCasePipe, LightGarland, NumberBauble, WinTypePipe, RoomExitDialog],
+  imports: [
+    UpperCasePipe,
+    LightGarland,
+    NumberBauble,
+    WinTypePipe,
+    RoomExitDialog,
+    MiniCartella,
+  ],
 })
 export class Banco implements OnInit {
   private readonly socket = inject(SocketService);

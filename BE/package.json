@@ -6,8 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js",
-    "generate-cartelle": "node scripts/generate-cartelle.js"
+    "dev": "node --watch src/index.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

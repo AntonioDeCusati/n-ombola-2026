@@ -34,9 +34,6 @@ import { ApiService } from './services/api.service';
 // Verifica che il BE sia online
 this.api.healthCheck().subscribe(res => console.log(res.status));
 
-// Quante cartelle esistono (50)
-this.api.getCartelleCount().subscribe(res => console.log(res.count));
-
 // Tipi vincita: ambo, terna, quaterna, cinquina, tombola
 this.api.getWinTypes().subscribe(res => console.log(res.winTypes));
 

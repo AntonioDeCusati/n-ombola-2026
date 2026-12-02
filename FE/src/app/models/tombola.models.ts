@@ -23,6 +23,8 @@ export interface WinClaim {
   row: number | null;
   claimedAt: number;
   confirmedAt?: number;
+  /** Cartella del giocatore: presente solo mentre la vincita è in attesa di verifica. */
+  cartella?: Cartella | null;
 }
 
 export interface Room {

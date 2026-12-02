@@ -12,9 +12,9 @@ import {
   markDisconnectedBySocket,
   removePlayerIfDisconnected,
   updatePlayerSocket,
+  getPlayerCartella,
   canExtract,
 } from '../services/roomService.js';
-import { getCartellaById } from '../services/cartellaService.js';
 import { getAck, getData } from './utils.js';
 
 // Tempo concesso a un giocatore disconnesso (es. refresh della pagina)
@@ -104,8 +104,7 @@ export function registerSocketHandlers(io) {
             connected: true,
             room: getRoom(roomId),
           });
-          const player = room.players.get(playerId);
-          const cartella = getCartellaById(player.cartellaId);
+          const cartella = getPlayerCartella(roomId, playerId);
           return callback?.({ success: true, playerId, room: getRoom(roomId), cartella });
         }
       }

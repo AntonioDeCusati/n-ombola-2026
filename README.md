@@ -32,7 +32,7 @@ Apri `http://localhost:4200`
 ## Flusso di gioco
 
 1. **Banco** crea partita → ottiene codice a 4 cifre
-2. **Giocatori** entrano con il codice → ricevono cartella random (max 50)
+2. **Giocatori** entrano con il codice → ricevono una cartella generata al momento (nessun limite di giocatori)
 3. **Banco** avvia partita
 4. **Banco** estrae numeri (debounce 2.5s)
 5. **Giocatore** chiama vincita (Ambo → Tombola)

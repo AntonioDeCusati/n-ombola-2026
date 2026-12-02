@@ -115,6 +115,14 @@
       </span>
     </p>
 
+    @if (claim.cartella; as card) {
+    <app-mini-cartella
+      [cartella]="card"
+      [extracted]="extractedNumbers()"
+      [winRow]="claim.row"
+    />
+    }
+
     <div class="claim-alert">
       L'estrazione è stata temporaneamente sospesa. Verificare la cartella prima
       di procedere.
