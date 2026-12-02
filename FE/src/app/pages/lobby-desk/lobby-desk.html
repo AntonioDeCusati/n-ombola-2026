@@ -115,7 +115,7 @@
         @for ( player of filteredPlayers(); track player.id ) {
 
         <div class="player-card">
-          <div class="avatar">{{ initials(player.name) }}</div>
+          <div class="avatar" aria-hidden="true">{{ avatarOf(player.cartellaId) }}</div>
 
           <div class="player-data">
             <strong> {{ player.name }} </strong>

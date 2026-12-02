@@ -12,7 +12,7 @@
     <div class="header-content">
       <div class="event-badge">TOMBOLA NATALIZIA 2026</div>
 
-      <h2>Cartella #{{ cartella()?.id }}</h2>
+      <h2>{{ myAvatar() }} Cartella #{{ cartella()?.id }}</h2>
 
       <span> Sala {{ room()?.id }} </span>
     </div>
@@ -117,50 +117,17 @@
     </div>
 
     <div class="claim-grid">
+      @for (type of winTypes; track type) {
       <button
         type="button"
         class="claim-btn"
-        [disabled]="!canClaim('ambo')"
-        (click)="claimWin('ambo')"
+        [class.tombola]="type === 'tombola'"
+        [disabled]="!canClaim(type)"
+        (click)="claimWin(type)"
       >
-        🥈 Ambo
+        {{ type | winType }}
       </button>
-
-      <button
-        type="button"
-        class="claim-btn"
-        [disabled]="!canClaim('terna')"
-        (click)="claimWin('terna')"
-      >
-        🔺 Terna
-      </button>
-
-      <button
-        type="button"
-        class="claim-btn"
-        [disabled]="!canClaim('quaterna')"
-        (click)="claimWin('quaterna')"
-      >
-        ⭐ Quaterna
-      </button>
-
-      <button
-        type="button"
-        class="claim-btn"
-        [disabled]="!canClaim('cinquina')"
-        (click)="claimWin('cinquina')"
-      >
-        🎁 Cinquina
-      </button>
-
-      <button
-        type="button"
-        class="claim-btn tombola"
-        [disabled]="!canClaim('tombola')"
-        (click)="claimWin('tombola')"
-      >
-        🏆 TOMBOLA
-      </button>
+      }
     </div>
   </div>
   }
@@ -172,7 +139,7 @@
   <div class="waiting-modal">
     <div class="waiting-icon"><span class="xmas-bell">🔔</span></div>
 
-    <h2>{{ pendingWin() | uppercase }}</h2>
+    <h2>{{ pendingWin() | winType | uppercase }}</h2>
 
     <p>Richiesta inviata al Banco</p>
 
@@ -198,17 +165,17 @@
 
     <div class="result-badge success-badge">VINCITA CONFERMATA</div>
 
-    <h2>{{ result.winType | uppercase }}</h2>
+    <h2>{{ result.winType | winType | uppercase }}</h2>
 
     <p class="player-name">
       🎉 Complimenti
-      <strong>{{ result.playerName }}</strong>
+      <strong>{{ avatarOf(result.playerId) }} {{ result.playerName }}</strong>
     </p>
 
     <p class="result-description">
       Il Banco ha verificato e confermato la vincita di
 
-      <strong> {{ result.winType | uppercase }} </strong>.
+      <strong> {{ result.winType | winType:'label' | uppercase }} </strong>.
     </p>
 
     } @else {
@@ -217,17 +184,17 @@
 
     <div class="result-badge error-badge">VINCITA RIFIUTATA</div>
 
-    <h2>{{ result.winType | uppercase }}</h2>
+    <h2>{{ result.winType | winType | uppercase }}</h2>
 
     <p class="player-name">
       Giocatore:
-      <strong>{{ result.playerName }}</strong>
+      <strong>{{ avatarOf(result.playerId) }} {{ result.playerName }}</strong>
     </p>
 
     <p class="result-description">
       La richiesta di
 
-      <strong> {{ result.winType | uppercase }} </strong>
+      <strong> {{ result.winType | winType:'label' | uppercase }} </strong>
 
       non è stata confermata dal Banco.
     </p>

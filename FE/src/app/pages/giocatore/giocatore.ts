@@ -5,6 +5,8 @@ import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { WinType } from '../../models/tombola.models';
+import { WIN_TYPES, avatarOfPlayer, playerAvatar } from '../../utils/xmas';
+import { WinTypePipe } from '../../utils/win-type.pipe';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
@@ -17,7 +19,7 @@ import { UpperCasePipe } from '@angular/common';
   standalone: true,
   templateUrl: './giocatore.html',
   styleUrl: './giocatore.scss',
-  imports: [UpperCasePipe, NumberBauble],
+  imports: [UpperCasePipe, NumberBauble, WinTypePipe],
 })
 export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);
@@ -35,9 +37,14 @@ export class Giocatore implements OnInit {
   protected readonly winResult = signal<{
     success: boolean;
     message: string;
+    playerId: string;
     playerName: string;
     winType: WinType;
   } | null>(null);
+
+  protected readonly winTypes = WIN_TYPES;
+
+  protected readonly myAvatar = computed(() => playerAvatar(this.cartella()?.id));
 
   protected readonly connected = toSignal(this.socket.onConnectionChanged(), {
     initialValue: this.socket.isConnected(),
@@ -108,6 +115,10 @@ export class Giocatore implements OnInit {
         }),
       )
       .subscribe();
+  }
+
+  protected avatarOf(playerId: string): string {
+    return avatarOfPlayer(this.room(), playerId);
   }
 
   protected canClaimWinType(winType: WinType): boolean {
@@ -267,6 +278,7 @@ export class Giocatore implements OnInit {
           this.winResult.set({
             success: true,
             message: 'Vincita confermata dal Banco',
+            playerId: claim.playerId,
             playerName: claim.playerName,
             winType: claim.type,
           });
@@ -286,6 +298,7 @@ export class Giocatore implements OnInit {
           this.winResult.set({
             success: false,
             message: 'Vincita rifiutata dal Banco',
+            playerId: rejected.playerId,
             playerName: rejected.playerName,
             winType: rejected.type,
           });

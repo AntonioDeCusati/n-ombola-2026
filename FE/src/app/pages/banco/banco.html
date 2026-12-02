@@ -61,8 +61,8 @@
     <h3>🏆 Verifica Vincita</h3>
 
     <p>
-      {{ claim.playerName }} ha dichiarato
-      <strong>{{ claim.type }}</strong>
+      {{ avatarOf(claim.playerId) }} {{ claim.playerName }} ha dichiarato
+      <strong>{{ claim.type | winType }}</strong>
     </p>
 
     <div class="actions">
@@ -98,12 +98,14 @@
 
     <div class="claim-badge">VERIFICA VINCITA</div>
 
-    <h2>{{ claim.type | uppercase }}</h2>
+    <h2>{{ claim.type | winType | uppercase }}</h2>
 
     <p class="claim-player">
       Giocatore
 
-      <span class="player-name"> {{ claim.playerName }} </span>
+      <span class="player-name">
+        {{ avatarOf(claim.playerId) }} {{ claim.playerName }}
+      </span>
     </p>
 
     <div class="claim-alert">

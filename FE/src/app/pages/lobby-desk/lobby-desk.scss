@@ -416,8 +416,9 @@
   justify-content: center;
   align-items: center;
 
-  font-weight: 700;
-  color: var(--xmas-magenta);
+  font-size: 1.7rem;
+  line-height: 1;
+  border: 1px solid var(--xmas-magenta-tint);
 }
 
 .player-data {

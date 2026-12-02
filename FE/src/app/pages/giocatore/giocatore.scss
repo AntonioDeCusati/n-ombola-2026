@@ -788,3 +788,7 @@ app-number-bauble {
     grid-column: span 1;
   }
 }
+// Il nome della vincita è sempre in maiuscolo sul pulsante finale.
+.claim-btn.tombola {
+  text-transform: uppercase;
+}

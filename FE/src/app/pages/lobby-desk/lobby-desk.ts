@@ -5,6 +5,7 @@ import { SocketService } from '../../services/socket.service';
 import { from } from 'rxjs';
 import { Room, Player } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
+import { playerAvatar } from '../../utils/xmas';
 
 @Component({
   selector: 'app-lobby-desk',
@@ -104,12 +105,7 @@ export class LobbyDesk implements OnInit {
     this.router.navigate(['/']);
   }
 
-  protected initials(name: string): string {
-    return name
-      .split(' ')
-      .map((x) => x[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
+  protected avatarOf(cartellaId: number): string {
+    return playerAvatar(cartellaId);
   }
 }

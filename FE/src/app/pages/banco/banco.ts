@@ -7,6 +7,8 @@ import { UpperCasePipe } from '@angular/common';
 import { Room } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
+import { avatarOfPlayer } from '../../utils/xmas';
+import { WinTypePipe } from '../../utils/win-type.pipe';
 
 const AUTO_EXTRACTION_SECONDS = 10;
 @Component({
@@ -14,7 +16,7 @@ const AUTO_EXTRACTION_SECONDS = 10;
   standalone: true,
   templateUrl: './banco.html',
   styleUrl: './banco.scss',
-  imports: [UpperCasePipe, LightGarland, NumberBauble],
+  imports: [UpperCasePipe, LightGarland, NumberBauble, WinTypePipe],
 })
 export class Banco implements OnInit {
   private readonly socket = inject(SocketService);
@@ -76,6 +78,10 @@ export class Banco implements OnInit {
       this.room.set(room);
       this.stopAutoExtraction();
     });
+  }
+
+  protected avatarOf(playerId: string): string {
+    return avatarOfPlayer(this.room(), playerId);
   }
 
   protected isLastExtracted(number: number): boolean {
