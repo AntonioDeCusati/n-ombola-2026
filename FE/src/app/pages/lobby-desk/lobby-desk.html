@@ -102,6 +102,9 @@
           <span class="live-badge"> LIVE </span>
           <div class="players-counter">
             n° partecipanti: {{ playerCount() }}
+            @if (offlineCount() > 0) {
+            <span class="offline-count"> ({{ offlineCount() }} offline)</span>
+            }
           </div>
         </div>
 
@@ -114,7 +117,7 @@
 
         @for ( player of filteredPlayers(); track player.id ) {
 
-        <div class="player-card">
+        <div class="player-card" [class.offline]="!player.connected">
           <div class="avatar" aria-hidden="true">{{ avatarOf(player.cartellaId) }}</div>
 
           <div class="player-data">
@@ -123,7 +126,11 @@
             <span> Cartella #{{ player.cartellaId }} </span>
           </div>
 
+          @if (player.connected) {
           <span class="ready-badge"> PRONTO </span>
+          } @else {
+          <span class="ready-badge offline-badge"> OFFLINE </span>
+          }
         </div>
         } @if(playerCount() === 0) {
 

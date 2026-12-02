@@ -41,6 +41,10 @@ export class LobbyDesk implements OnInit {
 
   protected readonly playerCount = computed(() => this.players().length);
 
+  protected readonly offlineCount = computed(
+    () => this.players().filter((player) => !player.connected).length,
+  );
+
   ngOnInit(): void {
     this.socket.connect();
 
@@ -53,6 +57,13 @@ export class LobbyDesk implements OnInit {
     });
 
     this.socket.onPlayerLeft().subscribe((event) => {
+      this.room.set(event.room);
+
+      this.players.set(event.room.players);
+    });
+
+    // Un giocatore perde la connessione o si riconnette: aggiorna il badge.
+    this.socket.onPlayerConnectionChanged().subscribe((event) => {
       this.room.set(event.room);
 
       this.players.set(event.room.players);

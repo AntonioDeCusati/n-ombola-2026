@@ -570,3 +570,19 @@
     min-width: unset;
   }
 }
+// Giocatore momentaneamente disconnesso: tiene la sua cartella per qualche minuto.
+.player-card.offline .avatar,
+.player-card.offline .player-data {
+  opacity: .5;
+}
+
+.offline-badge {
+  background: var(--xmas-frost-light);
+
+  color: var(--xmas-muted);
+}
+
+.offline-count {
+  color: var(--xmas-muted);
+  font-weight: 600;
+}
