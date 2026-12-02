@@ -29,6 +29,7 @@ export class SocketService implements OnDestroy {
   private readonly playerLeft$ = new Subject<{ playerId: string; room: Room }>();
   private readonly playerConnectionChanged$ = new Subject<PlayerConnectionChangedEvent>();
   private readonly bankDisconnected$ = new Subject<{ room: Room }>();
+  private readonly roomClosed$ = new Subject<{ roomId: string }>();
   private readonly connectionChanged$ = new Subject<boolean>();
 
   connect(): void {
@@ -103,6 +104,10 @@ export class SocketService implements OnDestroy {
     return this.playerConnectionChanged$.asObservable();
   }
 
+  onRoomClosed(): Observable<{ roomId: string }> {
+    return this.roomClosed$.asObservable();
+  }
+
   onBankDisconnected(): Observable<{ room: Room }> {
     return this.bankDisconnected$.asObservable();
   }
@@ -113,6 +118,10 @@ export class SocketService implements OnDestroy {
 
   rejoinBankRoom(roomId: string): Promise<SocketResponse> {
     return this.emitWithAck('bank:rejoin-room', { roomId });
+  }
+
+  closeRoom(roomId: string): Promise<SocketResponse> {
+    return this.emitWithAck('bank:close-room', { roomId });
   }
 
   joinRoom(roomId: string, playerName: string, playerId?: string): Promise<SocketResponse> {
@@ -160,6 +169,7 @@ export class SocketService implements OnDestroy {
     forward('room:player-left', this.playerLeft$);
     forward('room:player-connection-changed', this.playerConnectionChanged$);
     forward('bank:disconnected', this.bankDisconnected$);
+    forward('room:closed', this.roomClosed$);
   }
 
   private emitWithAck<T = SocketResponse>(event: string, payload?: unknown): Promise<T> {

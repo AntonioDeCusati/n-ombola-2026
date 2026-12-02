@@ -200,8 +200,9 @@ Banco: confirmWin(id) o rejectWin(id) → riprende o finisce (tombola)
 | `game:win-rejected` | tutti in stanza | banco rifiuta |
 | `game:finished` | tutti in stanza | tombola confermata |
 | `room:player-joined` | tutti in stanza | nuovo giocatore |
-| `room:player-left` | tutti in stanza | giocatore esce (dopo 3 min di disconnessione) |
+| `room:player-left` | tutti in stanza | giocatore esce (dopo 2 min di disconnessione) |
 | `room:player-connection-changed` | tutti in stanza | giocatore si disconnette / si riconnette |
+| `room:closed` | tutti in stanza | il banco chiude la stanza |
 | `bank:disconnected` | tutti in stanza | banco si disconnette |
 
 ---

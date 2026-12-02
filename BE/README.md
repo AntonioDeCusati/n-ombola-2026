@@ -37,6 +37,7 @@ Server su `http://localhost:3000`
 |-------------------------|----------------------------------|---------------------|
 | `bank:create-room`      | —                                | `{ room }`          |
 | `bank:rejoin-room`      | `{ roomId }`                     | `{ room }`          |
+| `bank:close-room`       | `{ roomId }`                     | `{}` (solo il banco della stanza) |
 | `bank:start-game`       | `{ roomId }`                     | `{ room }`          |
 | `bank:extract-number`   | `{ roomId }`                     | `{ number, ... }`   |
 | `bank:confirm-win`      | `{ roomId }`                     | `{ claim, room }`   |
@@ -62,6 +63,7 @@ Server su `http://localhost:3000`
 | `room:player-joined`     | `{ player, room }`                           |
 | `room:player-left`       | `{ playerId, room }`                         |
 | `room:player-connection-changed` | `{ playerId, connected, room }`      |
+| `room:closed`            | `{ roomId }`                                 |
 | `bank:disconnected`      | `{ room }`                                   |
 
 ## Regole di gioco

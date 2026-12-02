@@ -53,21 +53,33 @@ export class Banco implements OnInit {
 
     const roomId = sessionStorage.getItem('roomId');
 
-    if (roomId) {
-      from(this.socket.getRoomState(roomId)).subscribe((response) => {
-        if (response.success && response.room) {
-          this.room.set(response.room);
-
-          this.extractedNumbers.set(response.room.extractedNumbers);
-
-          const extracted = response.room.extractedNumbers;
-
-          if (extracted.length > 0) {
-            this.lastNumber.set(extracted.at(-1) ?? null);
-          }
-        }
-      });
+    if (!roomId) {
+      this.router.navigate(['/crea-banco']);
+      return;
     }
+
+    // Rientra nel canale della stanza: senza questo, dopo un refresh il Banco
+    // non riceverebbe più gli eventi (ad esempio le vincite dichiarate).
+    from(this.socket.rejoinBankRoom(roomId)).subscribe({
+      next: (response) => {
+        if (!response.success || !response.room) {
+          // Stanza non più esistente (es. backend riavviato): se ne crea una nuova.
+          sessionStorage.removeItem('roomId');
+          this.router.navigate(['/crea-banco']);
+          return;
+        }
+
+        this.room.set(response.room);
+
+        this.extractedNumbers.set(response.room.extractedNumbers);
+
+        const extracted = response.room.extractedNumbers;
+
+        if (extracted.length > 0) {
+          this.lastNumber.set(extracted.at(-1) ?? null);
+        }
+      },
+    });
 
     this.socket.onNumberExtracted().subscribe((event) => {
       this.lastNumber.set(event.number);
@@ -124,7 +136,7 @@ export class Banco implements OnInit {
 
   protected goBack(): void {
     this.stopAutoExtraction();
-    this.router.navigate(['/banco-lobby']);
+    this.router.navigate(['/']);
   }
 
   protected toggleAutoExtraction(): void {

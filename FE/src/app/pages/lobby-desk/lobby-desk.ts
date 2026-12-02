@@ -48,7 +48,7 @@ export class LobbyDesk implements OnInit {
   ngOnInit(): void {
     this.socket.connect();
 
-    this.createRoom();
+    this.resumeOrCreateRoom();
 
     this.socket.onPlayerJoined().subscribe((event) => {
       this.room.set(event.room);
@@ -72,6 +72,50 @@ export class LobbyDesk implements OnInit {
 
   protected goback(): void {
     this.router.navigate(['/']);
+  }
+
+  /**
+   * Dopo un refresh (o un rientro) il Banco riprende la sua stanza, con i
+   * giocatori già entrati. Una stanza nuova si crea solo se non ce n'è una
+   * salvata o se non esiste più (es. backend riavviato) o è già finita.
+   */
+  private resumeOrCreateRoom(): void {
+    const savedRoomId = sessionStorage.getItem('roomId');
+
+    if (!savedRoomId) {
+      this.createRoom();
+      return;
+    }
+
+    from(this.socket.rejoinBankRoom(savedRoomId)).subscribe({
+      next: (response) => {
+        const room = response.room;
+
+        if (!response.success || !room) {
+          this.createRoom();
+          return;
+        }
+
+        if (room.status === 'finished') {
+          // Partita conclusa: la stanza vecchia si chiude e se ne apre una nuova.
+          from(this.socket.closeRoom(savedRoomId)).subscribe({
+            complete: () => this.createRoom(),
+            error: () => this.createRoom(),
+          });
+          return;
+        }
+
+        if (room.status !== 'waiting') {
+          // Partita in corso: si torna direttamente al tabellone.
+          this.router.navigate(['/banco']);
+          return;
+        }
+
+        this.room.set(room);
+        this.players.set(room.players);
+      },
+      error: () => this.createRoom(),
+    });
   }
 
   protected createRoom(): void {
@@ -107,9 +151,25 @@ export class LobbyDesk implements OnInit {
     });
   }
 
+  /** Chiusura definitiva: la stanza sparisce dal server e non verrà più ripresa. */
   protected closeRoom(): void {
-    this.socket.disconnect();
-    this.router.navigate(['/']);
+    const roomId = this.room()?.id;
+
+    const done = () => {
+      sessionStorage.removeItem('roomId');
+      this.socket.disconnect();
+      this.router.navigate(['/']);
+    };
+
+    if (!roomId) {
+      done();
+      return;
+    }
+
+    from(this.socket.closeRoom(roomId)).subscribe({
+      complete: done,
+      error: done,
+    });
   }
 
   protected leave(): void {

@@ -99,6 +99,7 @@ export class Giocatore implements OnInit {
     this.listenWinConfirmed();
     this.listenWinRejected();
     this.listenGameFinished();
+    this.listenRoomClosed();
   }
 
   protected join(): void {
@@ -302,6 +303,19 @@ export class Giocatore implements OnInit {
             playerName: rejected.playerName,
             winType: rejected.type,
           });
+        }),
+      )
+      .subscribe();
+  }
+
+  /** Il Banco ha chiuso la stanza: la sessione salvata non serve più. */
+  private listenRoomClosed(): void {
+    this.socket
+      .onRoomClosed()
+      .pipe(
+        tap(() => {
+          this.session.clearSession();
+          this.router.navigate(['/']);
         }),
       )
       .subscribe();

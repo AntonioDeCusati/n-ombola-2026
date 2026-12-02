@@ -2,6 +2,7 @@ import {
   createRoom,
   getRoom,
   getRoomInternal,
+  deleteRoom,
   joinRoom,
   startGame,
   extractNumber,
@@ -58,6 +59,32 @@ export function registerSocketHandlers(io) {
       socket.data.role = 'bank';
       socket.data.roomId = roomId;
       callback?.({ success: true, room: getRoom(roomId) });
+    });
+
+    // Chiusura esplicita della stanza da parte del Banco ("Chiudi Stanza").
+    // Un semplice disconnect non la chiude: il Banco può rientrare con bank:rejoin-room.
+    socket.on('bank:close-room', (...args) => {
+      const callback = getAck(args);
+      const { roomId } = getData(args) ?? {};
+
+      if (socket.data.role !== 'bank' || socket.data.roomId !== roomId) {
+        return callback?.({ success: false, error: 'FORBIDDEN' });
+      }
+
+      io.to(`room:${roomId}`).emit('room:closed', { roomId });
+      io.in(`room:${roomId}`).socketsLeave(`room:${roomId}`);
+
+      for (const [key, timer] of pendingRemovals) {
+        if (key.startsWith(`${roomId}:`)) {
+          clearTimeout(timer);
+          pendingRemovals.delete(key);
+        }
+      }
+
+      deleteRoom(roomId);
+      socket.data.roomId = undefined;
+      console.log(`[room] stanza ${roomId} chiusa dal banco`);
+      callback?.({ success: true });
     });
 
     socket.on('player:join-room', (...args) => {
