@@ -32,6 +32,60 @@
   flex-direction: column;
 }
 
+// Targhetta con il codice stanza: i giocatori in ritardo lo leggono dal proiettore.
+.room-tag {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  margin-left: auto;
+  padding: 12px 28px 10px 40px;
+
+  border: 2px dashed var(--xmas-gold);
+  border-radius: 20px;
+
+  background: var(--xmas-gold-soft);
+
+  // Foro della targhetta, da cui "passa" il filo.
+  &::before {
+    content: '';
+
+    position: absolute;
+    top: 50%;
+    left: 14px;
+
+    width: 12px;
+    height: 12px;
+
+    border-radius: 50%;
+    background: var(--xmas-snow);
+    box-shadow: inset 0 0 0 2px var(--xmas-gold);
+
+    transform: translateY(-50%);
+  }
+}
+
+.room-tag-label {
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+
+  color: var(--xmas-gold-deep);
+}
+
+.room-tag-code {
+  font-family: var(--xmas-font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+  line-height: 1.05;
+
+  color: var(--xmas-ink);
+}
+
 .hero-badge {
 
   display: inline-flex;
@@ -673,5 +727,9 @@ app-number-bauble {
   .christmas-header {
     flex-direction: column;
     text-align: center;
+  }
+
+  .room-tag {
+    margin-left: 0;
   }
 }

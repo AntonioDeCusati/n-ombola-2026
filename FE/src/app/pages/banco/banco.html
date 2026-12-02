@@ -2,7 +2,7 @@
 
 <div class="game-page">
   <header class="christmas-header">
-    <button class="header-action" (click)="goBack()">
+    <button class="header-action" (click)="askExit()">
       <i class="bi bi-box-arrow-left"></i>
       Esci
     </button>
@@ -12,6 +12,13 @@
       <div class="hero-badge">🎄 Tombola Natalizia Nesea 2026 🎄</div>
       <h1>Tombola Aziendale</h1>
     </div>
+
+    @if (room(); as currentRoom) {
+    <div class="room-tag">
+      <span class="room-tag-label">Codice stanza</span>
+      <span class="room-tag-code">{{ currentRoom.id }}</span>
+    </div>
+    }
   </header>
 
   <section class="hero-number">
@@ -121,4 +128,15 @@
   </div>
 </div>
 
+}
+
+@if (exitDialogOpen() && room(); as currentRoom) {
+<app-room-exit-dialog
+  [roomId]="currentRoom.id"
+  [playerCount]="currentRoom.playerCount"
+  (keepSession)="keepSession()"
+  (newSession)="newSession()"
+  (closeRoom)="closeRoom()"
+  (stay)="stay()"
+/>
 }

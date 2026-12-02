@@ -206,3 +206,15 @@
 </div>
 
 }
+
+@if (notice(); as n) {
+<app-xmas-dialog [icon]="n.icon" [title]="n.title" (dismissed)="dismissNotice()">
+  <p>{{ n.message }}</p>
+
+  <div dialog-actions>
+    <button type="button" class="notice-btn" (click)="dismissNotice()">
+      🏠 Torna alla Home
+    </button>
+  </div>
+</app-xmas-dialog>
+}

@@ -792,3 +792,29 @@ app-number-bauble {
 .claim-btn.tombola {
   text-transform: uppercase;
 }
+
+// Pulsante dell'avviso "stanza non disponibile".
+.notice-btn {
+  width: 100%;
+  padding: 14px 20px;
+
+  border: 0;
+  border-radius: 18px;
+
+  font-family: var(--xmas-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: white;
+
+  background:
+    linear-gradient(135deg,
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta));
+
+  cursor: pointer;
+}
+
+.notice-btn:focus-visible {
+  outline: 3px solid var(--xmas-gold);
+  outline-offset: 2px;
+}

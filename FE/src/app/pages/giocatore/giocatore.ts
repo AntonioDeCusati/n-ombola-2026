@@ -4,12 +4,38 @@ import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
+import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
 import { WinType } from '../../models/tombola.models';
 import { WIN_TYPES, avatarOfPlayer, playerAvatar } from '../../utils/xmas';
 import { WinTypePipe } from '../../utils/win-type.pipe';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
+
+interface Notice {
+  icon: string;
+  title: string;
+  message: string;
+}
+
+const NOTICES = {
+  roomLost: {
+    icon: '❄️',
+    title: 'Stanza non trovata',
+    message:
+      'La stanza non esiste più: il Banco potrebbe averla chiusa oppure il server è stato riavviato. Chiedi il nuovo codice al Banco per rientrare.',
+  },
+  roomClosed: {
+    icon: '🎁',
+    title: 'Il Banco ha chiuso la stanza',
+    message: 'La partita è finita qui. Se il Banco ne apre una nuova, chiedi il codice per entrare.',
+  },
+  gameFinished: {
+    icon: '🏆',
+    title: 'Partita terminata',
+    message: 'La tombola è stata assegnata. Grazie per aver giocato!',
+  },
+} satisfies Record<string, Notice>;
 
 //TODO: Implementare metodi per disabilitiare i pulsanti di quaterna cinquina e tombola in base alle condizioni di vincita
 //TODO: implementare la logica per rimanere sempre in ascolto dei numeri che vengono lanciati
@@ -19,7 +45,7 @@ import { UpperCasePipe } from '@angular/common';
   standalone: true,
   templateUrl: './giocatore.html',
   styleUrl: './giocatore.scss',
-  imports: [UpperCasePipe, NumberBauble, WinTypePipe],
+  imports: [UpperCasePipe, NumberBauble, WinTypePipe, XmasDialog],
 })
 export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);
@@ -43,6 +69,9 @@ export class Giocatore implements OnInit {
   } | null>(null);
 
   protected readonly winTypes = WIN_TYPES;
+
+  /** Avviso a pieno schermo quando la stanza non è più disponibile. */
+  protected readonly notice = signal<Notice | null>(null);
 
   protected readonly myAvatar = computed(() => playerAvatar(this.cartella()?.id));
 
@@ -80,19 +109,29 @@ export class Giocatore implements OnInit {
           stored.playerName ?? '',
           stored.playerId ?? undefined,
         ),
-      )
-        .pipe(
-          filter((response) => response.success),
-          tap((response) => {
+      ).subscribe({
+        next: (response) => {
+          if (response.success) {
             this.session.setPlayerSession(
               response.room!,
               response.cartella!,
               response.playerId!,
               stored.playerName ?? '',
             );
-          }),
-        )
-        .subscribe();
+            return;
+          }
+
+          // La stanza salvata non c'è più (backend riavviato, stanza chiusa)
+          // o la partita è finita: la vecchia cartella non serve a nulla.
+          if (response.error === 'ROOM_NOT_FOUND' || response.error === 'GAME_FINISHED') {
+            this.notice.set(
+              response.error === 'GAME_FINISHED' ? NOTICES.gameFinished : NOTICES.roomLost,
+            );
+          }
+        },
+        // Nessuna risposta (rete assente): non si butta la sessione, si riprova al prossimo caricamento.
+        error: () => undefined,
+      });
     }
 
     this.listenNumberExtracted();
@@ -312,13 +351,15 @@ export class Giocatore implements OnInit {
   private listenRoomClosed(): void {
     this.socket
       .onRoomClosed()
-      .pipe(
-        tap(() => {
-          this.session.clearSession();
-          this.router.navigate(['/']);
-        }),
-      )
+      .pipe(tap(() => this.notice.set(NOTICES.roomClosed)))
       .subscribe();
+  }
+
+  /** L'avviso è un vicolo cieco: la sessione si butta e si torna alla Home. */
+  protected dismissNotice(): void {
+    this.notice.set(null);
+    this.session.clearSession();
+    this.router.navigate(['/']);
   }
 
   private listenGameFinished(): void {

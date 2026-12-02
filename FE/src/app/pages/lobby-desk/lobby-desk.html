@@ -27,7 +27,7 @@
       {{ connected() ? 'Server Online' : 'Server Offline' }}
     </div>
 
-    <button class="header-action" (click)="leave()">
+    <button class="header-action" (click)="askExit()">
       <i class="bi bi-box-arrow-right"></i>
       Esci
     </button>
@@ -150,7 +150,7 @@
     </div>
 
     <div class="footer-actions">
-      <button class="close-room-btn" (click)="closeRoom()">
+      <button class="close-room-btn" (click)="askExit()">
         Chiudi Stanza
       </button>
 
@@ -166,3 +166,14 @@
     </div>
   </footer>
 </div>
+
+@if (exitDialogOpen() && room(); as currentRoom) {
+<app-room-exit-dialog
+  [roomId]="currentRoom.id"
+  [playerCount]="playerCount()"
+  (keepSession)="keepSession()"
+  (newSession)="newSession()"
+  (closeRoom)="closeRoom()"
+  (stay)="stay()"
+/>
+}

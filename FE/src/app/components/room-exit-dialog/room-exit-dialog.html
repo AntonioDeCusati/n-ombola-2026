@@ -1,0 +1,38 @@
+<app-xmas-dialog icon="🎄" [title]="'Stanza ' + roomId()" (dismissed)="stay.emit()">
+  <p>
+    @switch (playerCount()) {
+      @case (0) { Nessun giocatore collegato. }
+      @case (1) { C'è 1 giocatore collegato. }
+      @default { Ci sono {{ playerCount() }} giocatori collegati. }
+    }
+    Cosa vuoi fare?
+  </p>
+
+  <div dialog-actions class="choices">
+    <button type="button" class="choice keep" (click)="keepSession.emit()">
+      <span class="emoji" aria-hidden="true">🎄</span>
+      <span class="text">
+        <strong>Continua la sessione</strong>
+        <small>Esci ora: la stanza resta attiva e la riprendi da "Console Banco".</small>
+      </span>
+    </button>
+
+    <button type="button" class="choice fresh" (click)="newSession.emit()">
+      <span class="emoji" aria-hidden="true">🎁</span>
+      <span class="text">
+        <strong>Nuova sessione</strong>
+        <small>Chiude questa stanza e ne apre una nuova, con un altro codice.</small>
+      </span>
+    </button>
+
+    <button type="button" class="choice close" (click)="closeRoom.emit()">
+      <span class="emoji" aria-hidden="true">🚪</span>
+      <span class="text">
+        <strong>Chiudi la stanza</strong>
+        <small>Scollega tutti i giocatori e torna alla Home.</small>
+      </span>
+    </button>
+
+    <button type="button" class="stay" (click)="stay.emit()">Resta qui</button>
+  </div>
+</app-xmas-dialog>

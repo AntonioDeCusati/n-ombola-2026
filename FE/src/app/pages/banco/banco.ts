@@ -3,10 +3,12 @@ import { Router } from '@angular/router';
 import { filter, finalize, from, tap } from 'rxjs';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
+import { BankSessionService } from '../../services/bank-session.service';
 import { UpperCasePipe } from '@angular/common';
 import { Room } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
+import { RoomExitDialog } from '../../components/room-exit-dialog/room-exit-dialog';
 import { avatarOfPlayer } from '../../utils/xmas';
 import { WinTypePipe } from '../../utils/win-type.pipe';
 
@@ -16,11 +18,12 @@ const AUTO_EXTRACTION_SECONDS = 10;
   standalone: true,
   templateUrl: './banco.html',
   styleUrl: './banco.scss',
-  imports: [UpperCasePipe, LightGarland, NumberBauble, WinTypePipe],
+  imports: [UpperCasePipe, LightGarland, NumberBauble, WinTypePipe, RoomExitDialog],
 })
 export class Banco implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly router = inject(Router);
+  private readonly bankSession = inject(BankSessionService);
   private readonly celebration = inject(CelebrationService);
 
   protected readonly room = signal<Room | null>(null);
@@ -34,7 +37,7 @@ export class Banco implements OnInit {
   private extractionInterval?: ReturnType<typeof setInterval>;
   private countdownInterval?: ReturnType<typeof setInterval>;
   protected readonly boardNumbers = Array.from({ length: 90 }, (_, i) => i + 1);
-  protected readonly roomId = sessionStorage.getItem('roomId');
+  protected readonly exitDialogOpen = signal(false);
 
   protected readonly extractedCount = computed(
     () => this.extractedNumbers().length,
@@ -51,7 +54,7 @@ export class Banco implements OnInit {
   ngOnInit(): void {
     this.socket.connect();
 
-    const roomId = sessionStorage.getItem('roomId');
+    const roomId = this.bankSession.savedRoomId;
 
     if (!roomId) {
       this.router.navigate(['/crea-banco']);
@@ -64,7 +67,7 @@ export class Banco implements OnInit {
       next: (response) => {
         if (!response.success || !response.room) {
           // Stanza non più esistente (es. backend riavviato): se ne crea una nuova.
-          sessionStorage.removeItem('roomId');
+          this.bankSession.clear();
           this.router.navigate(['/crea-banco']);
           return;
         }
@@ -134,9 +137,44 @@ export class Banco implements OnInit {
       .subscribe();
   }
 
-  protected goBack(): void {
+  /** "Esci" chiede cosa fare della stanza. */
+  protected askExit(): void {
+    this.exitDialogOpen.set(true);
+  }
+
+  protected stay(): void {
+    this.exitDialogOpen.set(false);
+  }
+
+  /** Si esce, ma la stanza resta attiva: "Console Banco" la riprende. */
+  protected keepSession(): void {
+    this.exitDialogOpen.set(false);
     this.stopAutoExtraction();
     this.router.navigate(['/']);
+  }
+
+  /** Chiude la stanza attuale e riparte dalla lobby con una stanza nuova. */
+  protected async newSession(): Promise<void> {
+    await this.endSession();
+    this.router.navigate(['/crea-banco']);
+  }
+
+  /** Chiusura definitiva: la stanza sparisce dal server e non verrà più ripresa. */
+  protected async closeRoom(): Promise<void> {
+    await this.endSession();
+    this.socket.disconnect();
+    this.router.navigate(['/']);
+  }
+
+  private async endSession(): Promise<void> {
+    const roomId = this.room()?.id;
+
+    this.exitDialogOpen.set(false);
+    this.stopAutoExtraction();
+
+    if (roomId) {
+      await this.bankSession.closeRoom(roomId);
+    }
   }
 
   protected toggleAutoExtraction(): void {

@@ -2,9 +2,11 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { SocketService } from '../../services/socket.service';
+import { BankSessionService } from '../../services/bank-session.service';
 import { from } from 'rxjs';
 import { Room, Player } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
+import { RoomExitDialog } from '../../components/room-exit-dialog/room-exit-dialog';
 import { playerAvatar } from '../../utils/xmas';
 
 @Component({
@@ -12,10 +14,11 @@ import { playerAvatar } from '../../utils/xmas';
   templateUrl: './lobby-desk.html',
   styleUrl: './lobby-desk.scss',
   standalone: true,
-  imports: [LightGarland],
+  imports: [LightGarland, RoomExitDialog],
 })
 export class LobbyDesk implements OnInit {
   private readonly socket = inject(SocketService);
+  private readonly bankSession = inject(BankSessionService);
   private readonly router = inject(Router);
 
   protected readonly connected = toSignal(this.socket.onConnectionChanged(), {
@@ -26,6 +29,7 @@ export class LobbyDesk implements OnInit {
   protected readonly players = signal<Player[]>([]);
   protected readonly loading = signal(false);
   protected readonly search = signal('');
+  protected readonly exitDialogOpen = signal(false);
 
   protected readonly filteredPlayers = computed(() => {
     const term = this.search().toLowerCase();
@@ -70,17 +74,13 @@ export class LobbyDesk implements OnInit {
     });
   }
 
-  protected goback(): void {
-    this.router.navigate(['/']);
-  }
-
   /**
    * Dopo un refresh (o un rientro) il Banco riprende la sua stanza, con i
    * giocatori già entrati. Una stanza nuova si crea solo se non ce n'è una
    * salvata o se non esiste più (es. backend riavviato) o è già finita.
    */
   private resumeOrCreateRoom(): void {
-    const savedRoomId = sessionStorage.getItem('roomId');
+    const savedRoomId = this.bankSession.savedRoomId;
 
     if (!savedRoomId) {
       this.createRoom();
@@ -88,7 +88,7 @@ export class LobbyDesk implements OnInit {
     }
 
     from(this.socket.rejoinBankRoom(savedRoomId)).subscribe({
-      next: (response) => {
+      next: async (response) => {
         const room = response.room;
 
         if (!response.success || !room) {
@@ -98,10 +98,8 @@ export class LobbyDesk implements OnInit {
 
         if (room.status === 'finished') {
           // Partita conclusa: la stanza vecchia si chiude e se ne apre una nuova.
-          from(this.socket.closeRoom(savedRoomId)).subscribe({
-            complete: () => this.createRoom(),
-            error: () => this.createRoom(),
-          });
+          await this.bankSession.closeRoom(savedRoomId);
+          this.createRoom();
           return;
         }
 
@@ -125,10 +123,7 @@ export class LobbyDesk implements OnInit {
       }
 
       this.room.set(response.room);
-      sessionStorage.setItem(
-        'roomId',
-        response.room.id,
-      );
+      this.bankSession.save(response.room.id);
 
       this.players.set(response.room.players);
     });
@@ -151,28 +146,55 @@ export class LobbyDesk implements OnInit {
     });
   }
 
-  /** Chiusura definitiva: la stanza sparisce dal server e non verrà più ripresa. */
-  protected closeRoom(): void {
-    const roomId = this.room()?.id;
-
-    const done = () => {
-      sessionStorage.removeItem('roomId');
-      this.socket.disconnect();
+  /** "Esci" e "Chiudi Stanza" chiedono sempre cosa fare della stanza. */
+  protected askExit(): void {
+    if (!this.room()) {
+      // Nessuna stanza ancora creata: niente da decidere.
       this.router.navigate(['/']);
-    };
-
-    if (!roomId) {
-      done();
       return;
     }
 
-    from(this.socket.closeRoom(roomId)).subscribe({
-      complete: done,
-      error: done,
-    });
+    this.exitDialogOpen.set(true);
   }
 
-  protected leave(): void {
+  protected stay(): void {
+    this.exitDialogOpen.set(false);
+  }
+
+  /** Si esce, ma la stanza resta attiva: "Console Banco" la riprende. */
+  protected keepSession(): void {
+    this.exitDialogOpen.set(false);
+    this.router.navigate(['/']);
+  }
+
+  /** Chiude la stanza attuale e ne apre subito una nuova, con un altro codice. */
+  protected async newSession(): Promise<void> {
+    const roomId = this.room()?.id;
+
+    this.exitDialogOpen.set(false);
+
+    if (roomId) {
+      await this.bankSession.closeRoom(roomId);
+    }
+
+    this.room.set(null);
+    this.players.set([]);
+    this.search.set('');
+
+    this.createRoom();
+  }
+
+  /** Chiusura definitiva: la stanza sparisce dal server e non verrà più ripresa. */
+  protected async closeRoom(): Promise<void> {
+    const roomId = this.room()?.id;
+
+    this.exitDialogOpen.set(false);
+
+    if (roomId) {
+      await this.bankSession.closeRoom(roomId);
+    }
+
+    this.socket.disconnect();
     this.router.navigate(['/']);
   }
 
