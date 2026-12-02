@@ -134,7 +134,11 @@
         </div>
         } @if(playerCount() === 0) {
 
-        <div class="empty-state">Nessun giocatore collegato</div>
+        <div class="empty-state">
+          <app-xmas-scene variant="tree" />
+          <strong>Nessun giocatore collegato</strong>
+          <span>I giocatori entrano dal telefono con il codice {{ room()?.id }}.</span>
+        </div>
         }
       </div>
     </section>

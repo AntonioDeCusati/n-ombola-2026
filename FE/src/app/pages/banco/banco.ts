@@ -4,6 +4,7 @@ import { filter, finalize, from, tap } from 'rxjs';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { BankSessionService } from '../../services/bank-session.service';
+import { SoundService } from '../../services/sound.service';
 import { UpperCasePipe } from '@angular/common';
 import { Room } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
@@ -33,6 +34,7 @@ export class Banco implements OnInit {
   private readonly router = inject(Router);
   private readonly bankSession = inject(BankSessionService);
   private readonly celebration = inject(CelebrationService);
+  protected readonly sound = inject(SoundService);
 
   protected readonly room = signal<Room | null>(null);
   protected readonly extractedNumbers = signal<number[]>([]);
@@ -97,9 +99,10 @@ export class Banco implements OnInit {
 
       this.extractedNumbers.set(event.extractedNumbers);
     });
-    this.socket.onWinClaimed().subscribe(({ claim, room }) => {
+    this.socket.onWinClaimed().subscribe(({ room }) => {
       this.room.set(room);
       this.stopAutoExtraction();
+      this.sound.claim();
     });
   }
 
@@ -208,6 +211,7 @@ export class Banco implements OnInit {
       if (response.success && response.claim) {
         // Il Banco va sul proiettore: effetto sempre pieno.
         this.celebration.celebrate(response.claim.type, true);
+        this.sound.win(response.claim.type);
       }
     });
   }

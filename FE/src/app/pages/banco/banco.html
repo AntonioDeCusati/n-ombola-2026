@@ -19,6 +19,17 @@
       <span class="room-tag-code">{{ currentRoom.id }}</span>
     </div>
     }
+
+    <button
+      type="button"
+      class="header-action sound-toggle"
+      [attr.aria-pressed]="sound.enabled()"
+      [attr.aria-label]="sound.enabled() ? 'Disattiva i suoni' : 'Attiva i suoni'"
+      (click)="sound.toggle()"
+    >
+      <span aria-hidden="true">{{ sound.enabled() ? '🔔' : '🔕' }}</span>
+      Suoni
+    </button>
   </header>
 
   <section class="hero-number">

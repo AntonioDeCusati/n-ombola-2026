@@ -733,3 +733,18 @@ app-number-bauble {
     margin-left: 0;
   }
 }
+// Pulsante per attivare o silenziare i suoni del Banco.
+.sound-toggle {
+  cursor: pointer;
+  font-weight: 600;
+
+  &[aria-pressed='false'] {
+    color: var(--xmas-muted);
+    background: var(--xmas-frost-light);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--xmas-gold);
+    outline-offset: 2px;
+  }
+}

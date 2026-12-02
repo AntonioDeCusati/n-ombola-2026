@@ -7,6 +7,7 @@ import { from } from 'rxjs';
 import { Room, Player } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
 import { RoomExitDialog } from '../../components/room-exit-dialog/room-exit-dialog';
+import { XmasScene } from '../../components/xmas-scene/xmas-scene';
 import { playerAvatar } from '../../utils/xmas';
 
 @Component({
@@ -14,7 +15,7 @@ import { playerAvatar } from '../../utils/xmas';
   templateUrl: './lobby-desk.html',
   styleUrl: './lobby-desk.scss',
   standalone: true,
-  imports: [LightGarland, RoomExitDialog],
+  imports: [LightGarland, RoomExitDialog, XmasScene],
 })
 export class LobbyDesk implements OnInit {
   private readonly socket = inject(SocketService);

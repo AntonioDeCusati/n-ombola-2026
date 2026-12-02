@@ -1,0 +1,77 @@
+<!-- I disegni riutilizzabili sono dichiarati dentro un <svg> nascosto, così
+     vengono creati nel namespace SVG anche quando li si inserisce altrove. -->
+<svg class="templates" width="0" height="0" aria-hidden="true" focusable="false">
+  <ng-template #tree>
+    <rect class="trunk" x="43" y="104" width="14" height="12" rx="2" />
+    <polygon class="tier tier-low" points="50,56 91,106 9,106" />
+    <polygon class="tier tier-mid" points="50,32 79,74 21,74" />
+    <polygon class="tier tier-high" points="50,12 70,46 30,46" />
+
+    <path class="snow-cap" d="M50 12 L57 24 Q53.5 27 50 25 Q46.5 27 43 24 Z" />
+    <path class="snow-cap" d="M50 32 L59 46 Q54 50 50 47 Q46 50 41 46 Z" />
+    <path class="snow-cap" d="M50 56 L61 72 Q55 77 50 73 Q45 77 39 72 Z" />
+
+    @for (bauble of baubles; track $index) {
+      <circle
+        class="bauble"
+        [class.magenta]="bauble.tone === 'magenta'"
+        [class.gold]="bauble.tone === 'gold'"
+        [attr.cx]="bauble.x"
+        [attr.cy]="bauble.y"
+        r="3.2"
+        [style.animation-delay.s]="bauble.delay"
+      />
+    }
+
+    <polygon
+      class="star"
+      points="50,1 52.5,7.6 59.5,7.9 54,12.3 55.9,19.1 50,15.2 44.1,19.1 46,12.3 40.5,7.9 47.5,7.6"
+    />
+  </ng-template>
+
+  <ng-template #gift let-tone>
+    <rect class="box" [class.magenta]="tone === 'magenta'" [class.pine]="tone === 'pine'" x="10" y="34" width="60" height="40" rx="4" />
+    <rect class="lid" [class.magenta]="tone === 'magenta'" [class.pine]="tone === 'pine'" x="6" y="24" width="68" height="14" rx="4" />
+    <rect class="ribbon" x="35" y="24" width="10" height="50" />
+    <path class="ribbon" d="M40 24 C28 2 8 12 22 22 Z" />
+    <path class="ribbon" d="M40 24 C52 2 72 12 58 22 Z" />
+    <circle class="knot" cx="40" cy="24" r="4" />
+  </ng-template>
+</svg>
+
+@if (variant() === 'tree') {
+  <svg class="tree-only" viewBox="0 0 100 118" role="img" aria-label="Albero di Natale">
+    <ng-container [ngTemplateOutlet]="tree" />
+  </svg>
+} @else {
+  <svg class="scene" viewBox="0 0 360 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path class="hill hill-back" d="M0 100 Q90 70 180 92 T360 84 V130 H0 Z" />
+    <path class="hill hill-front" d="M0 112 Q110 88 220 108 T360 100 V130 H0 Z" />
+
+    @for (t of trees; track $index) {
+      <g [attr.transform]="'translate(' + t.x + ' ' + t.y + ') scale(' + t.scale + ')'">
+        <ng-container [ngTemplateOutlet]="tree" />
+      </g>
+    }
+
+    @for (g of gifts; track $index) {
+      <g [attr.transform]="'translate(' + g.x + ' ' + g.y + ') scale(' + g.scale + ')'">
+        <ng-container [ngTemplateOutlet]="gift" [ngTemplateOutletContext]="{ $implicit: g.tone }" />
+      </g>
+    }
+
+    <g class="snowman" transform="translate(180 99)">
+      <circle class="snow-ball" cx="0" cy="0" r="15" />
+      <circle class="snow-ball" cx="0" cy="-22" r="10.5" />
+      <rect class="hat" x="-8" y="-39" width="16" height="9" rx="1" />
+      <rect class="hat" x="-12" y="-31" width="24" height="3" rx="1" />
+      <polygon class="nose" points="0,-22 10,-20 0,-18" />
+      <circle class="eye" cx="-3.5" cy="-25" r="1.2" />
+      <circle class="eye" cx="3.5" cy="-25" r="1.2" />
+      <path class="scarf" d="M-9 -13 Q0 -9 9 -13 L9 -9 Q0 -5 -9 -9 Z" />
+      <rect class="scarf" x="5" y="-10" width="4" height="10" rx="1" />
+      <circle class="eye" cx="0" cy="-4" r="1.4" />
+      <circle class="eye" cx="0" cy="3" r="1.4" />
+    </g>
+  </svg>
+}

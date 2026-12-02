@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { XmasScene } from '../../components/xmas-scene/xmas-scene';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   templateUrl: './home.html',
   styleUrl: './home.scss',
-  imports: [],
+  imports: [XmasScene],
 })
 export class Home {
   

@@ -1,0 +1,140 @@
+:host {
+  display: block;
+  pointer-events: none;
+}
+
+// Contenitore dei disegni riutilizzabili: non occupa spazio.
+.templates {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.scene,
+.tree-only {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// Il bordo inferiore sfuma nello sfondo invece di finire con un taglio netto.
+.scene {
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+}
+
+.tree-only {
+  max-width: 120px;
+  margin: 0 auto;
+}
+
+/* Colline innevate */
+.hill-back {
+  fill: var(--xmas-frost-light);
+}
+
+.hill-front {
+  fill: var(--xmas-white);
+  stroke: var(--xmas-frost);
+  stroke-width: 1;
+}
+
+/* Albero */
+.trunk {
+  fill: #7a4a2b;
+}
+
+.tier-high,
+.tier-low {
+  fill: var(--xmas-pine-bright);
+}
+
+.tier-mid {
+  fill: var(--xmas-pine);
+}
+
+.snow-cap {
+  fill: var(--xmas-white);
+}
+
+.star {
+  fill: var(--xmas-gold);
+  stroke: var(--xmas-gold-soft);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.bauble {
+  animation: twinkle 2.2s ease-in-out infinite alternate;
+
+  &.magenta {
+    fill: var(--xmas-magenta);
+  }
+
+  &.gold {
+    fill: var(--xmas-gold);
+  }
+}
+
+/* Regali */
+.box,
+.lid {
+  &.magenta {
+    fill: var(--xmas-magenta);
+  }
+
+  &.pine {
+    fill: var(--xmas-pine-bright);
+  }
+}
+
+.lid {
+  filter: brightness(0.88);
+}
+
+.ribbon {
+  fill: var(--xmas-gold);
+}
+
+.knot {
+  fill: var(--xmas-gold-deep);
+}
+
+/* Pupazzo di neve */
+.snow-ball {
+  fill: var(--xmas-white);
+  stroke: var(--xmas-frost);
+  stroke-width: 1.2;
+}
+
+.hat {
+  fill: var(--xmas-ink);
+}
+
+.nose {
+  fill: #f08a24;
+}
+
+.eye {
+  fill: var(--xmas-ink);
+}
+
+.scarf {
+  fill: var(--xmas-magenta);
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bauble {
+    animation: none;
+  }
+}
