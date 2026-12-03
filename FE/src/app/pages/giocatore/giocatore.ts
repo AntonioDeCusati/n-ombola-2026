@@ -1,4 +1,5 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { DrawFxService } from '../../services/draw-fx.service';
 import { filter, from, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
@@ -59,6 +60,8 @@ export class Giocatore implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly router = inject(Router);
   private readonly celebration = inject(CelebrationService);
+  private readonly drawFx = inject(DrawFxService);
+  private readonly resultTitle = viewChild<ElementRef<HTMLElement>>('resultTitle');
   private finaleTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -344,6 +347,9 @@ export class Giocatore implements OnInit {
             playerName: claim.playerName,
             winType: claim.type,
           });
+
+          // Titolo della vincita che esplode lettera per lettera, dopo il rendering della modale.
+          setTimeout(() => void this.drawFx.explodeTitle(this.resultTitle()?.nativeElement ?? null));
 
           // Come sul Banco, dopo coriandoli e slitta gli auguri compaiono da soli:
           // chiudere la modale con "Continua" salta l'attesa.

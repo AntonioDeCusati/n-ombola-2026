@@ -17,4 +17,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class NumberBauble {
   readonly number = input<number | null>(null);
+  /** La pallina arriva in volo dall'urna: atterra invece di scendere dal filo. */
+  readonly landed = input(false);
 }

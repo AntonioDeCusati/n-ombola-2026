@@ -66,6 +66,23 @@ export class CelebrationService {
     this.burst(200);
     frame();
 
+    // Fuochi d'artificio che scoppiano in punti diversi del cielo.
+    const fireworks = setInterval(() => {
+      if (Date.now() > end) {
+        clearInterval(fireworks);
+        return;
+      }
+
+      this.fire({
+        particleCount: 40,
+        startVelocity: 28,
+        spread: 360,
+        ticks: 70,
+        gravity: 0.8,
+        origin: { x: 0.15 + Math.random() * 0.7, y: 0.1 + Math.random() * 0.35 },
+      });
+    }, 280);
+
     setTimeout(() => {
       this.fire({
         particleCount: 120,

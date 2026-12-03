@@ -7,7 +7,8 @@ import { from } from 'rxjs';
 import { Room, Player } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
 import { RoomExitDialog } from '../../components/room-exit-dialog/room-exit-dialog';
-import { XmasScene } from '../../components/xmas-scene/xmas-scene';
+import { PlayerTree } from '../../components/player-tree/player-tree';
+import { DrawFxService } from '../../services/draw-fx.service';
 import { playerAvatar } from '../../utils/xmas';
 
 @Component({
@@ -15,12 +16,16 @@ import { playerAvatar } from '../../utils/xmas';
   templateUrl: './lobby-desk.html',
   styleUrl: './lobby-desk.scss',
   standalone: true,
-  imports: [LightGarland, RoomExitDialog, XmasScene],
+  imports: [LightGarland, RoomExitDialog, PlayerTree],
 })
 export class LobbyDesk implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly bankSession = inject(BankSessionService);
   private readonly router = inject(Router);
+  private readonly drawFx = inject(DrawFxService);
+
+  /** Countdown d'avvio in corso: il pulsante non si può premere due volte. */
+  protected readonly starting = signal(false);
 
   protected readonly connected = toSignal(this.socket.onConnectionChanged(), {
     initialValue: this.socket.isConnected(),
@@ -133,17 +138,26 @@ export class LobbyDesk implements OnInit {
   protected startGame(): void {
     const roomId = this.room()?.id;
 
-    if (!roomId) {
+    if (!roomId || this.starting()) {
       return;
     }
 
+    this.starting.set(true);
+
     from(
       this.socket.startGame(roomId),
-    ).subscribe((response) => {
-      if (!response.success) {
-        return;
-      }
-      this.router.navigate(['/banco']);
+    ).subscribe({
+      next: async (response) => {
+        if (!response.success) {
+          this.starting.set(false);
+          return;
+        }
+
+        // "3, 2, 1… Si parte!" sul proiettore, poi il tabellone.
+        await this.drawFx.countdown();
+        this.router.navigate(['/banco']);
+      },
+      error: () => this.starting.set(false),
     });
   }
 

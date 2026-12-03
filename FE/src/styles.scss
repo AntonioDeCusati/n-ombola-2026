@@ -176,6 +176,107 @@ h4,
   }
 }
 
+/* Livelli di DrawFxService, creati nel body: urna, pallina in volo, countdown. */
+.fx-urn {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5vh;
+
+  background: rgb(11 17 32 / 92%);
+  pointer-events: none;
+
+  canvas {
+    width: min(62vh, 80vw);
+    height: min(73vh, 94vw);
+    display: block;
+  }
+}
+
+.fx-urn-label {
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--xmas-muted-light);
+}
+
+.fx-urn-text {
+  margin: 0;
+  font-family: var(--xmas-font-display);
+  font-size: clamp(1.4rem, 4vh, 2.6rem);
+  font-weight: 700;
+  color: var(--xmas-muted-light);
+}
+
+.fx-urn.done .fx-urn-text {
+  color: var(--xmas-gold);
+  animation: fx-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+// Stesso aspetto della pallina dell'ultimo estratto (NumberBauble).
+.fx-fly {
+  --bauble: var(--xmas-magenta);
+  --bauble-deep: var(--xmas-magenta-deep);
+
+  position: fixed;
+  z-index: 99991;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 60%) 0 7%, transparent 26%),
+    radial-gradient(circle at 50% 45%, var(--bauble) 50%, var(--bauble-deep) 100%);
+  color: var(--xmas-white);
+  font-family: var(--xmas-font-display);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  will-change: transform;
+
+  &.pine {
+    --bauble: var(--xmas-pine-bright);
+    --bauble-deep: var(--xmas-pine);
+  }
+}
+
+.fx-countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+
+  display: grid;
+  place-items: center;
+  background: rgb(11 17 32 / 90%);
+
+  b {
+    grid-area: 1 / 1;
+    font-family: var(--xmas-font-display);
+    font-size: min(40vh, 30vw);
+    line-height: 1;
+    color: var(--xmas-white);
+    text-shadow: 0 0.05em 0 var(--xmas-magenta-deep);
+  }
+
+  b:last-child {
+    font-size: min(20vh, 14vw);
+    color: var(--xmas-gold);
+  }
+}
+
+@keyframes fx-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xmas-bell {
     animation: none;

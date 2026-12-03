@@ -36,15 +36,17 @@
     <div class="last-number-card">
       <span class="number-label"> ULTIMO NUMERO ESTRATTO </span>
 
-      <app-number-bauble [number]="lastNumber()" />
+      <app-number-bauble [number]="lastNumber()" [landed]="landed()" />
 
       <div class="number-counter">Estratti {{ extractedCount() }}/90</div>
       <button
         class="extract-btn"
-        [disabled]="loading() || cooldownMs() > 0 || !!pendingWinClaim()"
+        [disabled]="loading() || drawing() || cooldownMs() > 0 || !!pendingWinClaim()"
         (click)="extractNumber()"
       >
-        @if (cooldownMs() > 0) {
+        @if (drawing()) {
+        🎰 Estrazione in corso…
+        } @else if (cooldownMs() > 0) {
         ⏳ Attendi {{ cooldownSeconds() }}s…
         } @else {
         🎲 ESTRAI NUMERO
@@ -166,6 +168,15 @@
   </div>
 </div>
 
+}
+
+@if (winBanner(); as win) {
+<div class="win-banner" role="status" (click)="winBanner.set(null)">
+  <i class="win-beam" aria-hidden="true"></i>
+  <span class="win-banner-tag">CONFERMATA DAL BANCO</span>
+  <h2 #winTitle class="win-banner-title">{{ win.type | winType:'label' | uppercase }}!</h2>
+  <p class="win-banner-who">{{ win.avatar }} {{ win.playerName }}</p>
+</div>
 }
 
 @if (exitDialogOpen() && room(); as currentRoom) {

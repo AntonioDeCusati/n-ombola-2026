@@ -67,6 +67,33 @@
   --bauble-deep: var(--xmas-pine);
 }
 
+// Arrivata in volo dall'urna: un piccolo schiacciamento, poi dondola.
+.bauble.landed {
+  animation: bauble-land 1.4s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+}
+
+@keyframes bauble-land {
+  0% {
+    transform: scale(1.14, 0.84);
+  }
+
+  20% {
+    transform: scale(0.96, 1.04);
+  }
+
+  45% {
+    transform: rotate(6deg);
+  }
+
+  70% {
+    transform: rotate(-3deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
 // Prima della prima estrazione: pallina "di vetro" ferma.
 .bauble.waiting {
   --bauble: var(--xmas-frost);
