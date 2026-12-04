@@ -13,6 +13,17 @@ n-ombola-2026/
 
 ## Quick start
 
+Dalla cartella principale, un solo terminale per BE e FE:
+
+```bash
+npm run setup   # solo la prima volta: installa le dipendenze
+npm start       # avvia BE e FE insieme (Ctrl+C per fermarli)
+```
+
+Apri `http://localhost:4200`
+
+### In alternativa, in due terminali separati
+
 **Terminale 1 — Backend:**
 ```bash
 cd BE
