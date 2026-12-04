@@ -50,6 +50,17 @@
     </div>
 
     <div class="room-pill">STANZA {{ room()?.id }}</div>
+
+    <button
+      type="button"
+      class="room-pill sound-toggle"
+      [attr.aria-pressed]="sound.enabled()"
+      [attr.aria-label]="sound.enabled() ? 'Disattiva i suoni' : 'Attiva i suoni'"
+      (click)="sound.toggle()"
+    >
+      <span aria-hidden="true">{{ sound.enabled() ? '🔔' : '🔕' }}</span>
+      Suoni
+    </button>
   </div>
 
   @if (cartella(); as card) {

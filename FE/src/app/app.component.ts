@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { SoundService } from './services/sound.service';
 import { RouterOutlet } from '@angular/router';
 import { Snowfall } from './components/snowfall/snowfall';
 
@@ -10,4 +11,9 @@ import { Snowfall } from './components/snowfall/snowfall';
   imports: [RouterOutlet, Snowfall],
 
 })
-export class AppComponent {}
+export class AppComponent {
+  constructor() {
+    // Creato subito, così anche i primi tocchi (es. l'ingresso in stanza) sbloccano l'audio.
+    inject(SoundService);
+  }
+}

@@ -88,7 +88,20 @@ export class CelebrationService {
     const sleigh = this.document.createElement('div');
     sleigh.className = 'xmas-sleigh';
     sleigh.setAttribute('aria-hidden', 'true');
-    sleigh.textContent = '🦌🦌🛷✨';
+    // Le renne davanti, poi Babbo Natale seduto sulla slitta.
+    const seat = this.document.createElement('span');
+    seat.className = 'xmas-sleigh-seat';
+
+    const santa = this.document.createElement('span');
+    santa.className = 'xmas-santa';
+    santa.textContent = '🎅';
+
+    const sled = this.document.createElement('span');
+    sled.className = 'xmas-sled';
+    sled.textContent = '🛷';
+
+    seat.append(santa, sled);
+    sleigh.append('🦌🦌', seat, '✨');
     sleigh.addEventListener('animationend', () => sleigh.remove(), { once: true });
     this.document.body.appendChild(sleigh);
   }

@@ -186,6 +186,22 @@ app-number-bauble {
   font-weight: 700;
 }
 
+.sound-toggle {
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+
+  &[aria-pressed='false'] {
+    color: var(--xmas-muted);
+    background: var(--xmas-frost-light);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--xmas-gold);
+    outline-offset: 2px;
+  }
+}
+
 .last-extracted-card {
   flex: 1;
 

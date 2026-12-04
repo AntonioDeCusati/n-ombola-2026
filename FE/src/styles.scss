@@ -154,6 +154,24 @@ h4,
   animation: xmas-sleigh-ride 4.5s ease-in-out forwards;
 }
 
+.xmas-sleigh-seat {
+  position: relative;
+  display: inline-block;
+}
+
+/* Babbo Natale sta dietro la sponda della slitta, che lo copre in basso. */
+.xmas-santa {
+  position: absolute;
+  bottom: 0.56em;
+  left: 50%;
+  font-size: 0.85em;
+  transform: translateX(-40%);
+}
+
+.xmas-sled {
+  position: relative;
+}
+
 @keyframes xmas-sleigh-ride {
   0% {
     transform: translate(0, 0);

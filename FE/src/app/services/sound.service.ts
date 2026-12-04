@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
 import { WinType } from '../models/tombola.models';
 
 const STORAGE_KEY = 'tombola_sound';
@@ -52,7 +52,7 @@ const TOMBOLA: Tone[] = [
 ];
 
 /**
- * Suoni delle vincite sul Banco (dichiarazione, conferma, tombola), generati
+ * Suoni delle vincite (dichiarazione, conferma, tombola) su Banco e giocatori, generati
  * con Web Audio (nessun file audio). Le estrazioni restano silenziose.
  * Il tono è quello di una campanella: un'onda sinusoidale con una componente
  * più acuta e un decadimento rapido.
@@ -62,6 +62,17 @@ export class SoundService {
   readonly enabled = signal(localStorage.getItem(STORAGE_KEY) !== 'off');
 
   private context?: AudioContext;
+
+  constructor() {
+    // I browser, soprattutto sui telefoni, fanno partire l'audio solo dopo un tocco:
+    // le vincite arrivano dal server, quindi lo si sblocca al primo gesto sulla pagina
+    // (e di nuovo se il telefono lo sospende).
+    const document = inject(DOCUMENT);
+
+    for (const gesture of ['click', 'touchend', 'keydown']) {
+      document.addEventListener(gesture, () => this.unlock(), { capture: true });
+    }
+  }
 
   toggle(): void {
     this.enabled.update((value) => !value);
@@ -92,8 +103,7 @@ export class SoundService {
       return;
     }
 
-    // Il browser tiene l'audio sospeso finché l'utente non ha interagito con la pagina.
-    if (context.state === 'suspended') {
+    if (context.state !== 'running') {
       void context.resume();
     }
 
@@ -101,6 +111,18 @@ export class SoundService {
 
     for (const tone of tones) {
       this.bell(context, NOTE[tone.note], start + tone.at, tone.length);
+    }
+  }
+
+  private unlock(): void {
+    if (!this.enabled()) {
+      return;
+    }
+
+    const context = this.getContext();
+
+    if (context && context.state !== 'running') {
+      void context.resume();
     }
   }
 

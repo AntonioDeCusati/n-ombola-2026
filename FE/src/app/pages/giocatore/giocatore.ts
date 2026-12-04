@@ -3,6 +3,7 @@ import { EMPTY, catchError, filter, from, map, switchMap, take, tap } from 'rxjs
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
+import { SoundService } from '../../services/sound.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
 import { Room, WinType } from '../../models/tombola.models';
@@ -59,6 +60,7 @@ export class Giocatore implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly router = inject(Router);
   private readonly celebration = inject(CelebrationService);
+  protected readonly sound = inject(SoundService);
   private finaleTimer?: ReturnType<typeof setTimeout>;
 
   private readonly destroyRef = inject(DestroyRef);
@@ -129,6 +131,7 @@ export class Giocatore implements OnInit {
 
     this.rejoinOnConnect();
     this.listenNumberExtracted();
+    this.listenWinClaimed();
     this.listenWinConfirmed();
     this.listenWinRejected();
     this.listenGameFinished();
@@ -403,6 +406,14 @@ export class Giocatore implements OnInit {
       .subscribe();
   }
 
+  /** Qualcuno ha chiamato una vincita: stesso din-don del Banco. */
+  private listenWinClaimed(): void {
+    this.socket
+      .onWinClaimed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.sound.claim());
+  }
+
   private listenWinConfirmed(): void {
     this.socket
       .onWinConfirmed()
@@ -416,6 +427,7 @@ export class Giocatore implements OnInit {
             claim.type,
             claim.playerId === this.session.playerId(),
           );
+          this.sound.win(claim.type);
 
           this.winResult.set({
             success: true,
@@ -436,6 +448,7 @@ export class Giocatore implements OnInit {
             }, FINALE_DELAY_MS);
           }
         }),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }
