@@ -14,7 +14,14 @@ npm install
 npm start
 ```
 
-Richiede BE attivo su `http://localhost:3000`.
+Richiede il backend attivo sulla porta 3000. Il server Angular inoltra `/api` e
+`/socket.io` al backend tramite `proxy.conf.json`.
+
+Per provare il QR da smartphone sulla stessa rete, avvia `npm start -- --host 0.0.0.0`
+e apri la lobby del banco all'indirizzo LAN del PC (ad esempio `http://192.168.1.10:4200`).
+Il QR usa l'indirizzo con cui è stata aperta la lobby. In produzione, configura l'host
+del frontend per inoltrare `/api` e `/socket.io` al backend, incluso l'upgrade WebSocket,
+e per servire Angular quando si apre direttamente `/unisciti-giocatore`.
 
 Configurazione in `src/environments/environment.ts`:
 - `apiUrl` → REST

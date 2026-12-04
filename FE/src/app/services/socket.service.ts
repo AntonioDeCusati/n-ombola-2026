@@ -41,7 +41,8 @@ export class SocketService implements OnDestroy {
     }
 
     this.socket = io(environment.wsUrl, {
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
+      tryAllTransports: true,
       autoConnect: true,
     });
 
