@@ -141,7 +141,6 @@
 /* -------------------------------- */
 
 .join-card,
-.info-card,
 .keypad-card {
   background: white;
 
@@ -269,30 +268,6 @@
 
 .name-input:focus {
   border-color: var(--xmas-magenta);
-}
-
-/* -------------------------------- */
-/* INFO */
-/* -------------------------------- */
-
-.info-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.info-card i {
-  color: var(--xmas-magenta);
-  font-size: 2rem;
-}
-
-.info-title {
-  font-weight: 700;
-}
-
-.info-subtitle {
-  margin-top: 4px;
-  color: var(--xmas-muted);
 }
 
 /* -------------------------------- */

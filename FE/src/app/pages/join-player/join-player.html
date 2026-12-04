@@ -54,16 +54,14 @@
         }
       </div>
 
-      @if(roomCode().length === 4 && roomFound() && !errorMessage()) {
-
-      <div class="room-found">
-        🎁 Stanza {{ roomCode() }} trovata • In attesa del Banco
-      </div>
-
-      } @if(roomCode().length === 4 && !roomFound() && errorMessage()) {
-
-      <div class="room-not-found">🎄 Stanza {{ roomCode() }} non trovata</div>
-
+      @if (errorMessage(); as message) {
+        <div class="room-not-found" role="alert">{{ message }}</div>
+      } @else if (roomStatus(); as status) {
+        @if (status.error) {
+          <div class="room-not-found" role="status">{{ status.error }}</div>
+        } @else {
+          <div class="room-found" role="status">🎁 Stanza {{ status.code }} trovata</div>
+        }
       }
 
       <!-- NOME -->
@@ -84,19 +82,6 @@
         />
       </div>
 
-      <!-- INFO -->
-
-      <div class="info-card">
-        <i class="bi bi-qr-code"></i>
-
-        <div>
-          <div class="info-title">
-            Supporto link diretto & QR Code Natalizio 🎄🎅
-          </div>
-
-          <div class="info-subtitle">Inquadra dal tavolo di sala</div>
-        </div>
-      </div>
     </div>
 
     <div class="right-column">
@@ -133,7 +118,7 @@
 
         <button
           class="join-button"
-          [disabled]="roomCode().length !== 4 || joining() || !playerName()"
+          [disabled]="!connected() || roomCode().length !== 4 || joining() || !playerName().trim()"
           (click)="join()"
         >
           🎅 ENTRA IN STANZA

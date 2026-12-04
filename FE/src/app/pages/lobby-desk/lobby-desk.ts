@@ -1,6 +1,8 @@
+import { Location } from '@angular/common';
 import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { QRCodeComponent } from 'angularx-qrcode';
 import { SocketService } from '../../services/socket.service';
 import { BankSessionService } from '../../services/bank-session.service';
 import { from } from 'rxjs';
@@ -15,19 +17,32 @@ import { playerAvatar } from '../../utils/xmas';
   templateUrl: './lobby-desk.html',
   styleUrl: './lobby-desk.scss',
   standalone: true,
-  imports: [LightGarland, RoomExitDialog, XmasScene],
+  imports: [LightGarland, QRCodeComponent, RoomExitDialog, XmasScene],
 })
 export class LobbyDesk implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly bankSession = inject(BankSessionService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly location = inject(Location);
 
   protected readonly connected = toSignal(this.socket.onConnectionChanged(), {
     initialValue: this.socket.isConnected(),
   });
 
   protected readonly room = signal<Room | null>(null);
+  protected readonly inviteUrl = computed(() => {
+    const roomId = this.room()?.id;
+    if (!roomId) {
+      return null;
+    }
+
+    const route = this.router.createUrlTree(['/unisciti-giocatore'], {
+      queryParams: { stanza: roomId },
+    });
+    const path = this.location.prepareExternalUrl(this.router.serializeUrl(route));
+    return new URL(path, window.location.origin).href;
+  });
   protected readonly players = signal<Player[]>([]);
   protected readonly loading = signal(false);
   protected readonly search = signal('');

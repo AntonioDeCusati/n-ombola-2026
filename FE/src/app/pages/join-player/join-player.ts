@@ -1,15 +1,16 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
   OnInit,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
-import { filter, finalize, from, tap } from 'rxjs';
+import { catchError, finalize, from, map, of, startWith, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-join-player',
@@ -17,11 +18,12 @@ import { filter, finalize, from, tap } from 'rxjs';
   templateUrl: './join-player.html',
   styleUrl: './join-player.scss',
 })
-export class JoinPlayer implements OnInit{
-
+export class JoinPlayer implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly session = inject(GameSessionService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly errorMessage = signal<string | null>(null);
 
@@ -35,8 +37,35 @@ export class JoinPlayer implements OnInit{
   protected readonly roomCode = signal('');
   protected readonly playerName = signal('');
   protected readonly joining = signal(false);
-  protected readonly roomFound = signal(false);
-  protected readonly isConnected = signal(true);
+  private readonly codeToCheck = computed(() => {
+    const code = this.roomCode();
+    return this.connected() && code.length === 4 ? code : null;
+  });
+
+  private readonly checkedRoom = toSignal(
+    toObservable(this.codeToCheck).pipe(
+      switchMap((code) => {
+        if (!code) {
+          return of(null);
+        }
+
+        return from(this.socket.getRoomState(code)).pipe(
+          map((response) => ({
+            code,
+            error: response.success ? null : `Stanza ${code} non trovata o chiusa.`,
+          })),
+          catchError(() => of({ code, error: 'Impossibile verificare la stanza. Riprova.' })),
+          startWith(null),
+        );
+      }),
+    ),
+    { initialValue: null },
+  );
+
+  protected readonly roomStatus = computed(() => {
+    const status = this.checkedRoom();
+    return status?.code === this.codeToCheck() ? status : null;
+  });
 
   protected readonly roomDigits = computed(() => {
     const code = this.roomCode();
@@ -49,34 +78,43 @@ export class JoinPlayer implements OnInit{
   });
 
   ngOnInit(): void {
-    this.socket.connect()
+    this.socket.connect();
+
+    const inviteCode = this.route.snapshot.queryParamMap.get('stanza');
+    if (inviteCode !== null) {
+      if (/^[0-9]{4}$/.test(inviteCode)) {
+        this.roomCode.set(inviteCode);
+      } else {
+        this.errorMessage.set('Link di invito non valido. Inserisci il codice stanza.');
+      }
+    }
   }
 
   protected clearCode(): void {
     this.roomCode.set('');
-    this.roomFound.set(false);
+    this.errorMessage.set(null);
   }
 
   protected removeLastDigit(): void {
     this.roomCode.update(code => code.slice(0, -1));
+    this.errorMessage.set(null);
   }
 
   protected join(): void {
-
-    if ( this.roomCode().length !== 4 || !this.playerName().trim()) {
+    const code = this.roomCode();
+    const name = this.playerName();
+    if (!this.connected() || code.length !== 4 || !name.trim() || this.joining()) {
       return;
     }
 
     this.errorMessage.set(null);
     this.joining.set(true);
 
-    from(
-      this.socket.joinRoom(
-        this.roomCode(),
-        this.playerName(),
-      ),
-    ).pipe(
-      tap((response) => {
+    from(this.socket.joinRoom(code, name)).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.joining.set(false)),
+    ).subscribe({
+      next: (response) => {
         if (!response.success) {
           this.errorMessage.set(
             response.message ??
@@ -89,15 +127,13 @@ export class JoinPlayer implements OnInit{
           response.room!,
           response.cartella!,
           response.playerId!,
-          this.playerName(),
+          name,
         );
 
-       this.router.navigate(['/giocatore']);
-      }),
-      finalize(() => {
-        this.joining.set(false);
-      }),
-    ).subscribe();
+        this.router.navigate(['/giocatore']);
+      },
+      error: () => this.errorMessage.set('Impossibile accedere alla stanza. Riprova.'),
+    });
   }
 
   protected goback(): void {
@@ -114,19 +150,6 @@ export class JoinPlayer implements OnInit{
     }
 
     this.roomCode.update(code => code + value);
-
-    if (this.roomCode().length === 4) {
-      this.checkRoom();
-    }
-  }
-
-  private checkRoom(): void {
-    from(
-      this.socket.getRoomState(this.roomCode()),
-    ).pipe(
-      tap((response) => {
-        this.roomFound.set(response.success);
-      }),
-    ).subscribe();
+    this.errorMessage.set(null);
   }
 }
