@@ -219,6 +219,16 @@
 </app-christmas-finale>
 }
 
+@if (claimError(); as message) {
+<app-xmas-dialog icon="🔔" title="Richiesta non accettata" (dismissed)="claimError.set(null)">
+  <p>{{ message }}</p>
+
+  <div dialog-actions>
+    <button type="button" class="notice-btn" (click)="claimError.set(null)">Ho capito</button>
+  </div>
+</app-xmas-dialog>
+}
+
 @if (notice(); as n) {
 <app-xmas-dialog [icon]="n.icon" [title]="n.title" (dismissed)="dismissNotice()">
   <p>{{ n.message }}</p>

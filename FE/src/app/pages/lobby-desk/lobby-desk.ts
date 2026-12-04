@@ -1,5 +1,5 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { SocketService } from '../../services/socket.service';
 import { BankSessionService } from '../../services/bank-session.service';
@@ -21,6 +21,7 @@ export class LobbyDesk implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly bankSession = inject(BankSessionService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly connected = toSignal(this.socket.onConnectionChanged(), {
     initialValue: this.socket.isConnected(),
@@ -53,7 +54,11 @@ export class LobbyDesk implements OnInit {
   ngOnInit(): void {
     this.socket.connect();
 
-    this.resumeOrCreateRoom();
+    // A ogni (ri)connessione si rientra nella stanza e si aggiorna l'elenco giocatori.
+    this.socket
+      .onConnected()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.resumeOrCreateRoom());
 
     this.socket.onPlayerJoined().subscribe((event) => {
       this.room.set(event.room);
@@ -113,7 +118,8 @@ export class LobbyDesk implements OnInit {
         this.room.set(room);
         this.players.set(room.players);
       },
-      error: () => this.createRoom(),
+      // Nessuna risposta: non si crea un'altra stanza, si riprova alla prossima connessione.
+      error: () => undefined,
     });
   }
 

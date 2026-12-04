@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { from } from 'rxjs';
+import { EMPTY, catchError, from, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { BankSessionService } from '../../services/bank-session.service';
@@ -58,8 +59,10 @@ export class Banco implements OnInit {
   private countdownTimer?: ReturnType<typeof setInterval>;
   private cooldownTimer?: ReturnType<typeof setInterval>;
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       clearTimeout(this.finaleTimer);
       this.clearAutoTimers();
       clearInterval(this.cooldownTimer);
@@ -111,33 +114,7 @@ export class Banco implements OnInit {
       return;
     }
 
-    // Rientra nel canale della stanza: senza questo, dopo un refresh il Banco
-    // non riceverebbe più gli eventi (ad esempio le vincite dichiarate).
-    from(this.socket.rejoinBankRoom(roomId)).subscribe({
-      next: (response) => {
-        if (!response.success || !response.room) {
-          // Stanza non più esistente (es. backend riavviato): se ne crea una nuova.
-          this.bankSession.clear();
-          this.router.navigate(['/crea-banco']);
-          return;
-        }
-
-        this.room.set(response.room);
-
-        // Rientro in una partita già conclusa: si va dritti agli auguri.
-        if (response.room.status === 'finished') {
-          this.finaleOpen.set(true);
-        }
-
-        this.extractedNumbers.set(response.room.extractedNumbers);
-
-        const extracted = response.room.extractedNumbers;
-
-        if (extracted.length > 0) {
-          this.lastNumber.set(extracted.at(-1) ?? null);
-        }
-      },
-    });
+    this.rejoinOnConnect(roomId);
 
     this.socket.onNumberExtracted().subscribe((event) => {
       this.lastNumber.set(event.number);
@@ -149,6 +126,50 @@ export class Banco implements OnInit {
       this.stopAutoExtraction();
       this.sound.claim();
     });
+  }
+
+  /**
+   * Rientra nel canale della stanza a ogni (ri)connessione: senza questo, dopo un
+   * refresh o un calo di rete il Banco non riceverebbe più gli eventi (ad esempio
+   * le vincite dichiarate).
+   */
+  private rejoinOnConnect(roomId: string): void {
+    this.socket
+      .onConnected()
+      .pipe(
+        switchMap(() =>
+          // Nessuna risposta: si riprova alla prossima connessione.
+          from(this.socket.rejoinBankRoom(roomId)).pipe(catchError(() => EMPTY)),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((response) => {
+        if (!response.success || !response.room) {
+          // Stanza non più esistente (es. backend riavviato): se ne crea una nuova.
+          this.bankSession.clear();
+          this.router.navigate(['/crea-banco']);
+          return;
+        }
+
+        this.syncRoom(response.room);
+      });
+  }
+
+  /** Allinea il tabellone allo stato della stanza sul server. */
+  private syncRoom(room: Room): void {
+    this.room.set(room);
+    this.extractedNumbers.set(room.extractedNumbers);
+    this.lastNumber.set(room.extractedNumbers.at(-1) ?? null);
+
+    // Una vincita chiamata mentre si era scollegati ferma l'estrazione automatica.
+    if (room.pendingWinClaim) {
+      this.stopAutoExtraction();
+    }
+
+    // Rientro in una partita già conclusa: si va dritti agli auguri.
+    if (room.status === 'finished') {
+      this.finaleOpen.set(true);
+    }
   }
 
   protected avatarOf(playerId: string): string {
@@ -177,6 +198,11 @@ export class Banco implements OnInit {
     const roomId = this.room()?.id;
 
     if (!roomId || this.pendingWinClaim() || this.loading() || this.cooldownMs() > 0) {
+      return 'wait';
+    }
+
+    // Da scollegati le richieste si accoderebbero: si aspetta la riconnessione.
+    if (!this.socket.isConnected()) {
       return 'wait';
     }
 

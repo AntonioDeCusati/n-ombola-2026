@@ -1,6 +1,6 @@
 import { Injectable, inject, NgZone, OnDestroy } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, defer, filter, map, startWith } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   Cartella,
@@ -33,7 +33,12 @@ export class SocketService implements OnDestroy {
   private readonly connectionChanged$ = new Subject<boolean>();
 
   connect(): void {
-    if (this.socket?.connected) return;
+    if (this.socket) {
+      // Il socket si riconnette da solo: crearne un secondo raddoppierebbe gli eventi.
+      // Va riattivato solo se è stato chiuso (ad esempio dal server).
+      if (!this.socket.active) this.socket.connect();
+      return;
+    }
 
     this.socket = io(environment.wsUrl, {
       transports: ['websocket', 'polling'],
@@ -66,6 +71,20 @@ export class SocketService implements OnDestroy {
 
   onConnectionChanged(): Observable<boolean> {
     return this.connectionChanged$.asObservable();
+  }
+
+  /**
+   * Emette subito se il socket è già connesso, poi a ogni (ri)connessione.
+   * Per il server ogni connessione è un client nuovo: qui si rientra nella stanza.
+   */
+  onConnected(): Observable<void> {
+    return defer(() =>
+      this.connectionChanged$.pipe(
+        startWith(this.isConnected()),
+        filter(Boolean),
+        map(() => undefined),
+      ),
+    );
   }
 
   onNumberExtracted(): Observable<NumberExtractedEvent> {

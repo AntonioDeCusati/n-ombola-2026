@@ -1,11 +1,11 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { filter, from, switchMap, take, tap } from 'rxjs';
+import { EMPTY, catchError, filter, from, map, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
-import { WinType } from '../../models/tombola.models';
+import { Room, WinType } from '../../models/tombola.models';
 import {
   FINALE_DELAY_MS,
   WIN_TYPES,
@@ -15,7 +15,7 @@ import {
 } from '../../utils/xmas';
 import { ChristmasFinale } from '../../components/christmas-finale/christmas-finale';
 import { WinTypePipe } from '../../utils/win-type.pipe';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { UpperCasePipe } from '@angular/common';
 
@@ -61,8 +61,10 @@ export class Giocatore implements OnInit {
   private readonly celebration = inject(CelebrationService);
   private finaleTimer?: ReturnType<typeof setTimeout>;
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.finaleTimer));
+    this.destroyRef.onDestroy(() => clearTimeout(this.finaleTimer));
   }
 
   protected readonly room = this.session.room;
@@ -81,6 +83,9 @@ export class Giocatore implements OnInit {
   } | null>(null);
 
   protected readonly winTypes = WIN_TYPES;
+
+  /** Perché l'ultima richiesta di vincita non è andata a buon fine. */
+  protected readonly claimError = signal<string | null>(null);
 
   /** Avviso a pieno schermo quando la stanza non è più disponibile. */
   protected readonly notice = signal<Notice | null>(null);
@@ -122,40 +127,7 @@ export class Giocatore implements OnInit {
   ngOnInit(): void {
     this.socket.connect();
 
-    const stored = this.session.getStoredSession();
-
-    if (stored?.roomId) {
-      from(
-        this.socket.joinRoom(
-          stored.roomId,
-          stored.playerName ?? '',
-          stored.playerId ?? undefined,
-        ),
-      ).subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.session.setPlayerSession(
-              response.room!,
-              response.cartella!,
-              response.playerId!,
-              stored.playerName ?? '',
-            );
-            return;
-          }
-
-          // La stanza salvata non c'è più (backend riavviato, stanza chiusa)
-          // o la partita è finita: la vecchia cartella non serve a nulla.
-          if (response.error === 'ROOM_NOT_FOUND' || response.error === 'GAME_FINISHED') {
-            this.notice.set(
-              response.error === 'GAME_FINISHED' ? NOTICES.gameFinished : NOTICES.roomLost,
-            );
-          }
-        },
-        // Nessuna risposta (rete assente): non si butta la sessione, si riprova al prossimo caricamento.
-        error: () => undefined,
-      });
-    }
-
+    this.rejoinOnConnect();
     this.listenNumberExtracted();
     this.listenWinConfirmed();
     this.listenWinRejected();
@@ -195,9 +167,117 @@ export class Giocatore implements OnInit {
       return;
     }
 
+    // Da scollegati la richiesta resterebbe in coda e partirebbe più tardi, a sorpresa.
+    if (!this.socket.isConnected()) {
+      this.claimError.set('Sei disconnesso: riprova quando torna la connessione.');
+      return;
+    }
+
     this.pendingWin.set(winType);
 
-    from(this.socket.claimWin(roomId, playerId, winType)).subscribe();
+    // Se la richiesta viene accettata, l'attesa resta aperta fino alla decisione
+    // del Banco; altrimenti si chiude subito e si spiega perché.
+    from(this.socket.claimWin(roomId, playerId, winType)).subscribe({
+      next: (response) => {
+        if (!response.success) {
+          this.failClaim(response.message ?? 'La richiesta non è stata accettata.');
+        }
+      },
+      error: () => this.failClaim('Il server non risponde. Controlla la connessione e riprova.'),
+    });
+  }
+
+  private failClaim(message: string): void {
+    // L'attesa può essersi già risolta, ad esempio al rientro dopo una disconnessione.
+    const claimOnServer = this.room()?.pendingWinClaim?.playerId === this.session.playerId();
+
+    if (!this.pendingWin() || claimOnServer) {
+      return;
+    }
+
+    this.pendingWin.set(null);
+    this.claimError.set(message);
+  }
+
+  /**
+   * A ogni (ri)connessione si rientra nella stanza con la stessa cartella e si
+   * recupera ciò che è successo nel frattempo (numeri estratti, esito dei reclami).
+   */
+  private rejoinOnConnect(): void {
+    this.socket
+      .onConnected()
+      .pipe(
+        switchMap(() => {
+          const stored = this.session.getStoredSession();
+
+          if (!stored?.roomId) {
+            return EMPTY;
+          }
+
+          const playerName = stored.playerName ?? '';
+          const waitingFor = this.pendingWin();
+
+          return from(
+            this.socket.joinRoom(stored.roomId, playerName, stored.playerId ?? undefined),
+          ).pipe(
+            map((response) => ({ response, playerName, waitingFor })),
+            // Nessuna risposta: la sessione resta, si riprova alla prossima connessione.
+            catchError(() => EMPTY),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ response, playerName, waitingFor }) => {
+        if (response.success) {
+          this.session.setPlayerSession(
+            response.room!,
+            response.cartella!,
+            response.playerId!,
+            playerName,
+          );
+          this.syncPendingClaim(response.room!, response.playerId!, waitingFor);
+          return;
+        }
+
+        // La stanza salvata non c'è più (backend riavviato, stanza chiusa)
+        // o la partita è finita: la vecchia cartella non serve a nulla.
+        if (response.error === 'ROOM_NOT_FOUND' || response.error === 'GAME_FINISHED') {
+          this.pendingWin.set(null);
+          this.notice.set(
+            response.error === 'GAME_FINISHED' ? NOTICES.gameFinished : NOTICES.roomLost,
+          );
+        }
+      });
+  }
+
+  /** Allinea l'attesa del reclamo alla stanza: il Banco può aver deciso mentre si era scollegati. */
+  private syncPendingClaim(room: Room, playerId: string, waitingFor: WinType | null): void {
+    if (room.pendingWinClaim?.playerId === playerId) {
+      this.pendingWin.set(room.pendingWinClaim.type);
+      return;
+    }
+
+    if (!waitingFor || this.pendingWin() !== waitingFor) {
+      return;
+    }
+
+    const confirmed = room.claimedWins.find(
+      (claim) => claim.type === waitingFor && claim.playerId === playerId,
+    );
+
+    if (!confirmed) {
+      this.failClaim('Mentre eri disconnesso la richiesta non è stata confermata.');
+      return;
+    }
+
+    this.pendingWin.set(null);
+    this.winResult.set({
+      success: true,
+      message: 'Vincita confermata dal Banco',
+      playerId,
+      playerName: confirmed.playerName,
+      winType: waitingFor,
+    });
   }
 
   protected isMarked(value: number | null): boolean {

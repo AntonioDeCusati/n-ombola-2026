@@ -17,8 +17,8 @@ import {
 } from '../services/roomService.js';
 import { getAck, getData } from './utils.js';
 
-// Tempo concesso a un giocatore disconnesso (es. refresh della pagina)
-// per riconnettersi mantenendo playerId e cartella.
+// In lobby, tempo concesso a un giocatore disconnesso (es. refresh della pagina)
+// per riconnettersi mantenendo playerId e cartella. A partita iniziata non viene rimosso.
 const PLAYER_RECONNECT_GRACE_MS = 2 * 60_000;
 
 // `${roomId}:${playerId}` -> timeout di rimozione

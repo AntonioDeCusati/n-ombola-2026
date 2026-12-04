@@ -71,7 +71,9 @@ Server su `http://localhost:3000`
 - **Pausa tra estrazioni**: 2 secondi (`debounceMs` nella stanza; il Banco la mostra come conto alla rovescia)
 - **Vincite**: ambo (2), terna (3), quaterna (4), cinquina (5), tombola (15 numeri)
 - Reclamo vincita → stato `paused` → banco conferma/rifiuta
+- Una vincita alla volta: finché è in attesa, gli altri reclami ricevono `PENDING_WIN`
 - Tombola confermata → partita `finished`
+- Disconnessioni: i client rientrano da soli alla riconnessione. In lobby un giocatore assente da 2 minuti viene rimosso; a partita iniziata conserva la cartella
 
 ## Struttura
 
