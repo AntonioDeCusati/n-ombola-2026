@@ -1,6 +1,8 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Location } from '@angular/common';
+import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { QRCodeComponent } from 'angularx-qrcode';
 import { SocketService } from '../../services/socket.service';
 import { BankSessionService } from '../../services/bank-session.service';
 import { from } from 'rxjs';
@@ -16,13 +18,15 @@ import { playerAvatar } from '../../utils/xmas';
   templateUrl: './lobby-desk.html',
   styleUrl: './lobby-desk.scss',
   standalone: true,
-  imports: [LightGarland, RoomExitDialog, PlayerTree],
+  imports: [LightGarland, QRCodeComponent, RoomExitDialog, PlayerTree],
 })
 export class LobbyDesk implements OnInit {
   private readonly socket = inject(SocketService);
   private readonly bankSession = inject(BankSessionService);
   private readonly router = inject(Router);
   private readonly drawFx = inject(DrawFxService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly location = inject(Location);
 
   /** Countdown d'avvio in corso: il pulsante non si può premere due volte. */
   protected readonly starting = signal(false);
@@ -32,6 +36,18 @@ export class LobbyDesk implements OnInit {
   });
 
   protected readonly room = signal<Room | null>(null);
+  protected readonly inviteUrl = computed(() => {
+    const roomId = this.room()?.id;
+    if (!roomId) {
+      return null;
+    }
+
+    const route = this.router.createUrlTree(['/unisciti-giocatore'], {
+      queryParams: { stanza: roomId },
+    });
+    const path = this.location.prepareExternalUrl(this.router.serializeUrl(route));
+    return new URL(path, window.location.origin).href;
+  });
   protected readonly players = signal<Player[]>([]);
   protected readonly loading = signal(false);
   protected readonly search = signal('');
@@ -58,7 +74,11 @@ export class LobbyDesk implements OnInit {
   ngOnInit(): void {
     this.socket.connect();
 
-    this.resumeOrCreateRoom();
+    // A ogni (ri)connessione si rientra nella stanza e si aggiorna l'elenco giocatori.
+    this.socket
+      .onConnected()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.resumeOrCreateRoom());
 
     this.socket.onPlayerJoined().subscribe((event) => {
       this.room.set(event.room);
@@ -118,7 +138,8 @@ export class LobbyDesk implements OnInit {
         this.room.set(room);
         this.players.set(room.players);
       },
-      error: () => this.createRoom(),
+      // Nessuna risposta: non si crea un'altra stanza, si riprova alla prossima connessione.
+      error: () => undefined,
     });
   }
 

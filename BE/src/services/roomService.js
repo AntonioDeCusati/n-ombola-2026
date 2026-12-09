@@ -160,7 +160,11 @@ export function extractNumber(roomId) {
 export function claimWin(roomId, playerId, winType) {
   const room = rooms.get(roomId);
   if (!room) return { error: 'ROOM_NOT_FOUND' };
-  if (room.status !== 'playing' && room.status !== 'paused') {
+  // Si verifica una vincita alla volta: chi arriva dopo non deve sovrascrivere la prima.
+  if (room.pendingWinClaim) {
+    return { error: 'PENDING_WIN', message: "Un'altra vincita è in attesa di verifica" };
+  }
+  if (room.status !== 'playing') {
     return { error: 'INVALID_STATE', message: 'Partita non in corso' };
   }
 
@@ -264,13 +268,14 @@ export function markDisconnectedBySocket(socketId) {
 
 /**
  * Rimuove il giocatore solo se è ancora disconnesso (non si è riconnesso
- * nel frattempo). Restituisce la stanza aggiornata, oppure null se non
- * è stato rimosso nessuno.
+ * nel frattempo) e la partita non è iniziata: a partita avviata la cartella
+ * resta sua, anche se il telefono rimane bloccato a lungo.
+ * Restituisce la stanza aggiornata, oppure null se non è stato rimosso nessuno.
  */
 export function removePlayerIfDisconnected(roomId, playerId) {
   const room = rooms.get(roomId);
   const player = room?.players.get(playerId);
-  if (!player || player.connected) return null;
+  if (!player || player.connected || room.status !== 'waiting') return null;
   removePlayer(roomId, playerId);
   return serializeRoom(room);
 }

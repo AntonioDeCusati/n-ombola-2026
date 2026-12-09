@@ -68,28 +68,25 @@
         </div>
       </div>
 
-      <div class="bank-card">
-        <div class="qr-section">
-          <div class="qr-wrapper">
-            <i class="bi bi-qr-code"></i>
-          </div>
+      @if (inviteUrl(); as url) {
+        <div class="bank-card">
+          <div class="qr-section">
+            <qrcode
+              class="qr-wrapper"
+              [qrdata]="url"
+              [width]="180"
+              [margin]="4"
+              aria-hidden="true"
+            />
 
-          <div class="qr-content">
-            <div class="qr-badge">ACCESSO AUTOMATICO RAPIDO</div>
-
-            <h3>Inquadra con la fotocamera</h3>
-
-            <p>
-              La cartella si aprirà immediatamente nel browser dello smartphone
-              senza installare alcuna applicazione.
-            </p>
-
-            <div class="tip-box">
-              💡 Consiglio: usa la modalità orizzontale.
+            <div class="qr-content">
+              <h3>Inquadra il QR con la fotocamera</h3>
+              <p>Apri il link, inserisci il tuo nome e conferma l’ingresso in stanza.</p>
+              <a [href]="url">Apri il link di invito</a>
             </div>
           </div>
         </div>
-      </div>
+      }
     </section>
 
     <!-- RIGHT -->

@@ -304,20 +304,8 @@
 }
 
 .qr-wrapper {
-  width: 180px;
-  height: 180px;
-
+  display: block;
   flex-shrink: 0;
-
-  border-radius: 20px;
-
-  background: var(--xmas-snow);
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  font-size: 5rem;
 }
 
 .qr-content h3 {
@@ -329,19 +317,9 @@
   color: var(--xmas-muted);
 }
 
-.qr-badge {
+.qr-content a {
   color: var(--xmas-magenta);
   font-weight: 700;
-}
-
-.tip-box {
-  margin-top: 20px;
-
-  padding: 14px;
-
-  border-radius: 12px;
-
-  background: var(--xmas-magenta-soft);
 }
 
 /* ==========================================
