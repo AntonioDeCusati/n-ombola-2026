@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "setup": "npm install && npm install --prefix BE && npm install --prefix FE",
+    "start:fe-be-qr": "node scripts/start-fe-be-qr.mjs",
     "start": "concurrently --kill-others --names BE,FE --prefix-colors green,magenta \"npm run dev --prefix BE\" \"npm start --prefix FE\""
   },
   "devDependencies": {
