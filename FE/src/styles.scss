@@ -304,3 +304,82 @@ h4,
     display: none;
   }
 }
+
+/* Banner di vincita a tutto schermo: proiettore del Banco e telefono del giocatore. */
+
+.win-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 99980;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+
+  background: rgb(11 17 32 / 92%);
+  color: var(--xmas-white);
+  text-align: center;
+  cursor: pointer;
+
+  animation: win-banner-in 0.4s ease-out;
+}
+
+.win-banner-tag {
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--xmas-gold);
+}
+
+.win-banner-title {
+  margin: 0;
+  font-family: var(--xmas-font-display);
+  font-size: min(22vh, 16vw);
+  font-weight: 700;
+  line-height: 0.95;
+  white-space: nowrap;
+  text-shadow: 0 0.06em 0 var(--xmas-magenta-deep);
+}
+
+.win-banner-who {
+  margin: 0;
+  font-family: var(--xmas-font-display);
+  font-size: min(7vh, 6vw);
+  font-weight: 600;
+  animation: win-banner-in 0.6s ease-out 0.6s backwards;
+}
+
+// Fascio di luce che attraversa lo schermo una volta.
+.win-beam {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, rgb(232 164 0 / 30%), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: win-beam 1.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.25s;
+}
+
+@keyframes win-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes win-beam {
+  to {
+    transform: translateX(560%) skewX(-18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win-banner,
+  .win-banner-who,
+  .win-beam {
+    animation: none;
+  }
+}

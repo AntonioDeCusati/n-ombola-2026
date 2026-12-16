@@ -6,6 +6,7 @@ import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { SoundService } from '../../services/sound.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
+import { LightGarland } from '../../components/light-garland/light-garland';
 import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
 import { Room, WinType } from '../../models/tombola.models';
 import {
@@ -54,7 +55,7 @@ const NOTICES = {
   standalone: true,
   templateUrl: './giocatore.html',
   styleUrl: './giocatore.scss',
-  imports: [UpperCasePipe, NumberBauble, WinTypePipe, XmasDialog, ChristmasFinale],
+  imports: [UpperCasePipe, NumberBauble, LightGarland, WinTypePipe, XmasDialog, ChristmasFinale],
 })
 export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);
