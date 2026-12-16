@@ -10,6 +10,13 @@ const SPIN_MS = 1600;
 const HOLD_MS = 500;
 
 /**
+ * Durata dell'estrazione dall'urna sul Banco (mescolamento, uscita 550 ms, pausa,
+ * volo 900 ms): i telefoni aspettano tanto prima di mostrare il numero, così
+ * non lo svelano prima del proiettore. Va tenuta allineata a release() e fly().
+ */
+export const DRAW_FX_MS = SPIN_MS + 550 + HOLD_MS + 900;
+
+/**
  * Effetti "wow" del proiettore e del telefono: urna fisica (Matter.js),
  * volo della pallina, countdown d'avvio e titolo che esplode (GSAP).
  *

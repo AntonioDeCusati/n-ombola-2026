@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
-import { DrawFxService } from '../../services/draw-fx.service';
-import { EMPTY, catchError, filter, from, map, switchMap, take, tap } from 'rxjs';
+import { DRAW_FX_MS, DrawFxService } from '../../services/draw-fx.service';
+import { EMPTY, catchError, delay, filter, from, map, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
@@ -402,6 +402,8 @@ export class Giocatore implements OnInit {
     this.socket
       .onNumberExtracted()
       .pipe(
+        // Il numero compare sul telefono quando la pallina atterra sul Banco.
+        delay(DRAW_FX_MS),
         tap((event) => {
           this.session.updateExtractedNumbers(event.extractedNumbers);
         }),
