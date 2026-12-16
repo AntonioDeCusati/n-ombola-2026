@@ -1,89 +1,60 @@
-<div class="player-container">
-  <!-- HEADER -->
+<app-light-garland />
 
-  <div class="christmas-header">
-    <button class="back-btn" (click)="goBack()">
-      <i class="bi bi-box-arrow-left"></i>
+<div class="player-container">
+  <div class="top-bar">
+    <button type="button" class="chip" (click)="goBack()">
+      <i class="bi bi-box-arrow-left" aria-hidden="true"></i>
       Esci
     </button>
 
-    <img src="nesea-natalizia.png" class="christmas-logo" alt="Nesea Natale" />
-
-    <div class="header-content">
-      <div class="event-badge">TOMBOLA NATALIZIA 2026</div>
-
-      <h2>{{ myAvatar() }} Cartella #{{ cartella()?.id }}</h2>
-
-      <span> Sala {{ room()?.id }} </span>
+    @if (room(); as currentRoom) {
+    <div class="room-tag">
+      <span class="room-tag-label">Stanza</span>
+      <span class="room-tag-code">{{ currentRoom.id }}</span>
     </div>
-  </div>
+    }
 
-  <!-- ULTIMO NUMERO -->
-
-  <div class="hero-number-card">
-    <div class="hero-label">ULTIMO NUMERO ESTRATTO</div>
-
-    <app-number-bauble [number]="lastExtractedNumber()" />
-
-    <div class="hero-subtitle">
-      Numeri Marcati
-
-      <strong> {{ markedCount() }}/15 </strong>
+    <!-- Da connessi basta l'icona; lo scollegamento invece va detto a parole. -->
+    <div class="chip connection" [class.offline]="!connected()" role="status">
+      <i class="bi" [class.bi-wifi]="connected()" [class.bi-wifi-off]="!connected()" aria-hidden="true"></i>
+      @if (connected()) {
+      <span class="visually-hidden">Connesso</span>
+      } @else {
+      Offline
+      }
     </div>
-  </div>
-
-  <!-- STATUS -->
-
-  <div class="player-header">
-    <div
-      [class.connection-pill]="connected()"
-      [class.disconnected-pill]="!connected()"
-    >
-      <i
-        class="bi"
-        [class.bi-wifi]="connected()"
-        [class.bi-wifi-off]="!connected()"
-      >
-      </i>
-
-      {{ connected() ? 'CONNESSO' : 'DISCONNESSO' }}
-    </div>
-
-    <div class="room-pill">STANZA {{ room()?.id }}</div>
 
     <button
       type="button"
-      class="room-pill sound-toggle"
+      class="chip sound-toggle"
       [attr.aria-pressed]="sound.enabled()"
       [attr.aria-label]="sound.enabled() ? 'Disattiva i suoni' : 'Attiva i suoni'"
       (click)="sound.toggle()"
     >
       <span aria-hidden="true">{{ sound.enabled() ? '🔔' : '🔕' }}</span>
-      Suoni
     </button>
   </div>
 
+  <header class="christmas-header">
+    <img src="nesea-natalizia.png" class="christmas-logo" alt="Nesea Natale" />
+
+    <div class="header-content">
+      <div class="event-badge">🎄 Tombola Natalizia 2026</div>
+      <h1>{{ myAvatar() }} Cartella #{{ cartella()?.id }}</h1>
+    </div>
+  </header>
+
+  <section class="hero-number-card">
+    <span class="hero-label">ULTIMO NUMERO ESTRATTO</span>
+
+    <app-number-bauble [number]="lastExtractedNumber()" />
+
+    <div class="number-counter">Segnati {{ markedCount() }}/15</div>
+  </section>
+
   @if (cartella(); as card) {
 
-  <!-- CARTELLA -->
-
-  <div class="content-card">
-    <div class="card-header-section">
-      <div class="title-wrapper">
-        <div class="icon-box">
-          <i class="bi bi-grid-3x3-gap-fill"></i>
-        </div>
-
-        <div>
-          <div class="card-title">Cartella #{{ card.id }}</div>
-
-          <div class="card-subtitle">Serie {{ card.id }}</div>
-        </div>
-      </div>
-
-      <div class="marked-pill">🎯 {{ markedCount() }}/15</div>
-    </div>
-
+  <div class="content-card ticket">
     <div class="bingo-grid">
       @for (row of card.grid; track $index) { @for (cell of row; track $index) {
 
@@ -117,11 +88,7 @@
   <!-- VINCITE -->
 
   <div class="content-card">
-    <div class="claim-header">
-      <h5 class="mb-0">RECLAMA VINCITA</h5>
-
-      <span class="claim-available"> Disponibile </span>
-    </div>
+    <h2 class="claim-title">Reclama vincita</h2>
 
     <div class="claim-description">
       Se hai completato una combinazione puoi chiamare il Banco.
@@ -167,57 +134,35 @@
 </div>
 
 } @if (winResult(); as result) {
+@if (result.success) {
 
-<div class="result-modal">
-  <div class="result-card">
-    @if (result.success) {
+<!-- Stesso banner del proiettore del Banco. -->
+<div class="win-banner" role="status">
+  <i class="win-beam" aria-hidden="true"></i>
+  <span class="win-banner-tag">CONFERMATA DAL BANCO</span>
+  <h2 #resultTitle class="win-banner-title">{{ result.winType | winType:'label' | uppercase }}!</h2>
+  <p class="win-banner-who">{{ avatarOf(result.playerId) }} {{ result.playerName }}</p>
 
-    <div class="result-icon success">✅</div>
-
-    <div class="result-badge success-badge">VINCITA CONFERMATA</div>
-
-    <h2>{{ result.winType | winType | uppercase }}</h2>
-
-    <p class="player-name">
-      🎉 Complimenti
-      <strong>{{ avatarOf(result.playerId) }} {{ result.playerName }}</strong>
-    </p>
-
-    <p class="result-description">
-      Il Banco ha verificato e confermato la vincita di
-
-      <strong> {{ result.winType | winType:'label' | uppercase }} </strong>.
-    </p>
-
-    } @else {
-
-    <div class="result-icon error">❌</div>
-
-    <div class="result-badge error-badge">VINCITA RIFIUTATA</div>
-
-    <h2>{{ result.winType | winType | uppercase }}</h2>
-
-    <p class="player-name">
-      Giocatore:
-      <strong>{{ avatarOf(result.playerId) }} {{ result.playerName }}</strong>
-    </p>
-
-    <p class="result-description">
-      La richiesta di
-
-      <strong> {{ result.winType | winType:'label' | uppercase }} </strong>
-
-      non è stata confermata dal Banco.
-    </p>
-
-    }
-
-    <button class="result-btn" (click)="winResult.set(null)">
-      {{ result.success && result.winType === 'tombola' ? 'Continua' : 'Chiudi' }}
-    </button>
-  </div>
+  <button type="button" class="finale-btn" (click)="winResult.set(null)">
+    {{ result.winType === 'tombola' ? 'Continua' : 'Chiudi' }}
+  </button>
 </div>
 
+} @else {
+
+<app-xmas-dialog icon="❌" [title]="(result.winType | winType:'label') + ' non confermata'" (dismissed)="winResult.set(null)">
+  <p>
+    Il Banco ha controllato la cartella di
+    <strong>{{ avatarOf(result.playerId) }} {{ result.playerName }}</strong>
+    e la vincita non è valida. Si continua a giocare.
+  </p>
+
+  <div dialog-actions>
+    <button type="button" class="notice-btn" (click)="winResult.set(null)">Ho capito</button>
+  </div>
+</app-xmas-dialog>
+
+}
 }
 
 @if (showFinale()) {

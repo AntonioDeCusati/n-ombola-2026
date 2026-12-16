@@ -1,10 +1,12 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { EMPTY, catchError, filter, from, map, switchMap, take, tap } from 'rxjs';
+import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { DRAW_FX_MS, DrawFxService } from '../../services/draw-fx.service';
+import { EMPTY, catchError, delay, filter, from, map, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { SoundService } from '../../services/sound.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
+import { LightGarland } from '../../components/light-garland/light-garland';
 import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
 import { Room, WinType } from '../../models/tombola.models';
 import {
@@ -53,13 +55,15 @@ const NOTICES = {
   standalone: true,
   templateUrl: './giocatore.html',
   styleUrl: './giocatore.scss',
-  imports: [UpperCasePipe, NumberBauble, WinTypePipe, XmasDialog, ChristmasFinale],
+  imports: [UpperCasePipe, NumberBauble, LightGarland, WinTypePipe, XmasDialog, ChristmasFinale],
 })
 export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);
   private readonly socket = inject(SocketService);
   private readonly router = inject(Router);
   private readonly celebration = inject(CelebrationService);
+  private readonly drawFx = inject(DrawFxService);
+  private readonly resultTitle = viewChild<ElementRef<HTMLElement>>('resultTitle');
   protected readonly sound = inject(SoundService);
   private finaleTimer?: ReturnType<typeof setTimeout>;
 
@@ -399,6 +403,8 @@ export class Giocatore implements OnInit {
     this.socket
       .onNumberExtracted()
       .pipe(
+        // Il numero compare sul telefono quando la pallina atterra sul Banco.
+        delay(DRAW_FX_MS),
         tap((event) => {
           this.session.updateExtractedNumbers(event.extractedNumbers);
         }),
@@ -436,6 +442,9 @@ export class Giocatore implements OnInit {
             playerName: claim.playerName,
             winType: claim.type,
           });
+
+          // Titolo della vincita che esplode lettera per lettera, dopo il rendering della modale.
+          setTimeout(() => void this.drawFx.explodeTitle(this.resultTitle()?.nativeElement ?? null));
 
           // Come sul Banco, dopo coriandoli e slitta gli auguri compaiono da soli:
           // chiudere la modale con "Continua" salta l'attesa.

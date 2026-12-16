@@ -5,6 +5,7 @@
     class="bauble"
     [class.pine]="n !== null && n % 2 === 0"
     [class.waiting]="n === null"
+    [class.landed]="landed()"
   >
     <span class="bauble-number">{{ n ?? '--' }}</span>
   </div>

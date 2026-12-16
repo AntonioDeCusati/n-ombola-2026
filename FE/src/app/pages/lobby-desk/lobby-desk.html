@@ -105,6 +105,8 @@
           </div>
         </div>
 
+        <app-player-tree [players]="players()" />
+
         <input
           class="search-input"
           placeholder="Cerca giocatore..."
@@ -132,7 +134,6 @@
         } @if(playerCount() === 0) {
 
         <div class="empty-state">
-          <app-xmas-scene variant="tree" />
           <strong>Nessun giocatore collegato</strong>
           <span>I giocatori entrano dal telefono con il codice {{ room()?.id }}.</span>
         </div>
@@ -157,7 +158,7 @@
 
       <button
         class="start-game-btn"
-        [disabled]="playerCount() === 0"
+        [disabled]="playerCount() === 0 || starting()"
         (click)="startGame()"
       >
         <i class="bi bi-play-circle-fill"></i>

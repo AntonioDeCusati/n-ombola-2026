@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { EMPTY, catchError, from, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -6,8 +6,9 @@ import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { BankSessionService } from '../../services/bank-session.service';
 import { SoundService } from '../../services/sound.service';
+import { DrawFxService } from '../../services/draw-fx.service';
 import { UpperCasePipe } from '@angular/common';
-import { Room } from '../../models/tombola.models';
+import { Room, WinType } from '../../models/tombola.models';
 import { LightGarland } from '../../components/light-garland/light-garland';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { RoomExitDialog } from '../../components/room-exit-dialog/room-exit-dialog';
@@ -53,8 +54,15 @@ export class Banco implements OnInit {
   private readonly router = inject(Router);
   private readonly bankSession = inject(BankSessionService);
   private readonly celebration = inject(CelebrationService);
+  private readonly drawFx = inject(DrawFxService);
   protected readonly sound = inject(SoundService);
+  private readonly bauble = viewChild(NumberBauble, { read: ElementRef });
+  private readonly winTitle = viewChild<ElementRef<HTMLElement>>('winTitle');
   private finaleTimer?: ReturnType<typeof setTimeout>;
+  private winBannerTimer?: ReturnType<typeof setTimeout>;
+  /** Numero che sta uscendo dall'urna, e l'eventuale successivo arrivato nel frattempo. */
+  private animating: number | null = null;
+  private queued: { number: number; list: number[] } | null = null;
   private autoTimer?: ReturnType<typeof setTimeout>;
   private countdownTimer?: ReturnType<typeof setInterval>;
   private cooldownTimer?: ReturnType<typeof setInterval>;
@@ -64,6 +72,7 @@ export class Banco implements OnInit {
   constructor() {
     this.destroyRef.onDestroy(() => {
       clearTimeout(this.finaleTimer);
+      clearTimeout(this.winBannerTimer);
       this.clearAutoTimers();
       clearInterval(this.cooldownTimer);
     });
@@ -73,6 +82,11 @@ export class Banco implements OnInit {
   protected readonly extractedNumbers = signal<number[]>([]);
   protected readonly lastNumber = signal<number | null>(null);
   protected readonly loading = signal(false);
+  /** Urna e volo della pallina in corso: pallina e tabellone si aggiornano all'atterraggio. */
+  protected readonly drawing = signal(false);
+  protected readonly landed = signal(false);
+  /** Banner a tutto schermo della vincita appena confermata. */
+  protected readonly winBanner = signal<{ type: WinType; playerName: string; avatar: string } | null>(null);
 
   // Estrazione automatica
   protected readonly autoExtraction = signal(false);
@@ -117,9 +131,7 @@ export class Banco implements OnInit {
     this.rejoinOnConnect(roomId);
 
     this.socket.onNumberExtracted().subscribe((event) => {
-      this.lastNumber.set(event.number);
-
-      this.extractedNumbers.set(event.extractedNumbers);
+      void this.showExtraction(event.number, event.extractedNumbers);
     });
     this.socket.onWinClaimed().subscribe(({ room }) => {
       this.room.set(room);
@@ -197,7 +209,7 @@ export class Banco implements OnInit {
   private async requestExtraction(): Promise<ExtractionResult> {
     const roomId = this.room()?.id;
 
-    if (!roomId || this.pendingWinClaim() || this.loading() || this.cooldownMs() > 0) {
+    if (!roomId || this.pendingWinClaim() || this.loading() || this.drawing() || this.cooldownMs() > 0) {
       return 'wait';
     }
 
@@ -212,11 +224,8 @@ export class Banco implements OnInit {
       const response = await this.socket.extractNumber(roomId);
 
       if (response?.success) {
-        if (response.number) {
-          this.lastNumber.set(response.number);
-        }
-        if (response.extractedNumbers) {
-          this.extractedNumbers.set(response.extractedNumbers);
+        if (response.number && response.extractedNumbers) {
+          void this.showExtraction(response.number, response.extractedNumbers);
         }
         this.startCooldown(this.room()?.debounceMs ?? FALLBACK_PAUSE_MS);
         return 'ok';
@@ -232,6 +241,43 @@ export class Banco implements OnInit {
       return 'error';
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /**
+   * Mostra un numero appena estratto: urna, volo della pallina, poi pallina e
+   * tabellone si aggiornano. Risposta del server ed evento socket portano lo
+   * stesso numero: il secondo si ignora.
+   */
+  private async showExtraction(number: number, list: number[]): Promise<void> {
+    if (number === this.animating || this.extractedNumbers().includes(number)) {
+      return;
+    }
+
+    if (this.animating !== null) {
+      this.queued = { number, list };
+      return;
+    }
+
+    this.animating = number;
+    this.drawing.set(true);
+
+    const target = this.bauble()?.nativeElement.querySelector('.bauble') ?? null;
+    const shown = await this.drawFx
+      .drawFromUrn(number, this.extractedNumbers(), target)
+      .catch(() => false);
+
+    this.landed.set(shown);
+    this.lastNumber.set(number);
+    this.extractedNumbers.set(list);
+    this.animating = null;
+    this.drawing.set(false);
+
+    const next = this.queued;
+    this.queued = null;
+
+    if (next) {
+      void this.showExtraction(next.number, next.list);
     }
   }
 
@@ -318,12 +364,23 @@ export class Banco implements OnInit {
         // Il Banco va sul proiettore: effetto sempre pieno.
         this.celebration.celebrate(response.claim.type, true);
         this.sound.win(response.claim.type);
+        this.showWinBanner(response.claim.type, response.claim.playerName, response.claim.playerId);
 
         if (response.claim.type === 'tombola') {
           this.finaleTimer = setTimeout(() => this.finaleOpen.set(true), FINALE_DELAY_MS);
         }
       }
     });
+  }
+
+  /** Vincitore a tutto schermo, con il titolo che esplode lettera per lettera. */
+  private showWinBanner(type: WinType, playerName: string, playerId: string): void {
+    clearTimeout(this.winBannerTimer);
+    this.winBanner.set({ type, playerName, avatar: this.avatarOf(playerId) });
+
+    // Dopo che Angular ha disegnato il banner.
+    setTimeout(() => void this.drawFx.explodeTitle(this.winTitle()?.nativeElement ?? null));
+    this.winBannerTimer = setTimeout(() => this.winBanner.set(null), 4500);
   }
 
   protected rejectWin(): void {

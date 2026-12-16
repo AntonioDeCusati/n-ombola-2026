@@ -98,6 +98,13 @@ $slot: 64px;
   }
 }
 
+// Sul telefono le lampadine oltre lo schermo animerebbero comunque: si tolgono.
+@media (max-width: 700px) {
+  .slot:nth-child(n + 12) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bulb::after {
     animation: none;

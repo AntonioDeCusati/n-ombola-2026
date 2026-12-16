@@ -831,3 +831,22 @@ app-number-bauble {
     outline-offset: 2px;
   }
 }
+
+/* ============================================= */
+/* MATERIALI DEL TABELLONE: caselle a rilievo, come gettoni */
+/* ============================================= */
+
+.number-cell {
+  box-shadow: inset 0 -3px 0 var(--xmas-frost-light);
+}
+
+.number-cell.extracted {
+  background: linear-gradient(180deg, var(--xmas-magenta-bright), var(--xmas-magenta) 60%, var(--xmas-magenta-deep));
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 30%),
+    inset 0 -3px 0 rgb(0 0 0 / 20%);
+}
+
+.number-cell.latest {
+  background: linear-gradient(180deg, #ffd166, var(--xmas-gold) 60%, var(--xmas-gold-deep));
+}
