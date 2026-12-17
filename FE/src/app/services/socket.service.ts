@@ -57,6 +57,7 @@ export class SocketService implements OnDestroy {
     }
 
     this.socket = io(environment.wsUrl, {
+      path: environment.socketPath,
       transports: ['polling', 'websocket'],
       tryAllTransports: true,
       autoConnect: true,
@@ -321,6 +322,7 @@ export class SocketService implements OnDestroy {
    */
   private sendTie(roomId: string, message: TieMessage): Promise<boolean> {
     const carrier = io(environment.wsUrl, {
+      path: environment.socketPath,
       transports: ['polling', 'websocket'],
       tryAllTransports: true,
       forceNew: true,

@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: '/api',
-  wsUrl: window.location.origin,
+  apiUrl: 'https://api.antoniodecusati.dev/n-ombola-2026/api',
+  wsUrl: 'https://api.antoniodecusati.dev',
+  socketPath: '/n-ombola-2026/socket.io',
 };
