@@ -1,12 +1,13 @@
 import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { DRAW_FX_MS, DrawFxService } from '../../services/draw-fx.service';
-import { EMPTY, catchError, delay, filter, from, map, switchMap, take, tap } from 'rxjs';
+import { EMPTY, catchError, delay, filter, from, map, merge, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
 import { SoundService } from '../../services/sound.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { LightGarland } from '../../components/light-garland/light-garland';
+import { WaitingRoom } from '../../components/waiting-room/waiting-room';
 import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
 import { Room, WinClaim, WinType } from '../../models/tombola.models';
 import {
@@ -55,7 +56,15 @@ const NOTICES = {
   standalone: true,
   templateUrl: './giocatore.html',
   styleUrl: './giocatore.scss',
-  imports: [UpperCasePipe, NumberBauble, LightGarland, WinTypePipe, XmasDialog, ChristmasFinale],
+  imports: [
+    UpperCasePipe,
+    NumberBauble,
+    LightGarland,
+    WinTypePipe,
+    XmasDialog,
+    ChristmasFinale,
+    WaitingRoom,
+  ],
 })
 export class Giocatore implements OnInit {
   private readonly session = inject(GameSessionService);
@@ -74,10 +83,12 @@ export class Giocatore implements OnInit {
   }
 
   protected readonly room = this.session.room;
+  protected readonly playerId = this.session.playerId;
   protected readonly cartella = this.session.cartella;
   protected readonly extractedNumbers = this.session.extractedNumbers;
 
   protected playerName = signal('');
+  protected readonly myName = this.session.playerName;
   protected roomCode = signal('');
   protected readonly pendingWin = signal<WinType | null>(null);
   protected readonly winResult = signal<{
@@ -124,6 +135,11 @@ export class Giocatore implements OnInit {
 
   protected readonly hasJoined = computed(() => !!this.cartella());
 
+  /** Il Banco non ha ancora avviato la partita. */
+  protected readonly inWaitingRoom = computed(
+    () => this.hasJoined() && this.room()?.status === 'waiting',
+  );
+
   protected readonly markedCount = computed(() => {
     const cartella = this.cartella();
 
@@ -144,6 +160,7 @@ export class Giocatore implements OnInit {
     this.socket.connect();
 
     this.rejoinOnConnect();
+    this.listenWaitingRoom();
     this.listenNumberExtracted();
     this.listenWinClaimed();
     this.listenWinConfirmed();
@@ -423,6 +440,27 @@ export class Giocatore implements OnInit {
       default:
         return false;
     }
+  }
+
+  /** Chi entra ed esce in attesa del via, e l'avvio della partita. */
+  private listenWaitingRoom(): void {
+    merge(
+      this.socket.onPlayerJoined(),
+      this.socket.onPlayerLeft(),
+      this.socket.onPlayerConnectionChanged(),
+    )
+      .pipe(
+        // A partita avviata la stanza del server anticiperebbe il numero,
+        // che qui deve comparire quando la pallina atterra sul Banco.
+        filter(({ room }) => room.status === 'waiting' && this.inWaitingRoom()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ room }) => this.session.updateRoom(room));
+
+    this.socket
+      .onGameStarted()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ room }) => this.session.updateRoom(room));
   }
 
   private listenNumberExtracted(): void {

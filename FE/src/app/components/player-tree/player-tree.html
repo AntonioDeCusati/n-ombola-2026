@@ -1,4 +1,4 @@
-<div class="tree">
+<div class="tree" [class.quiet]="quietNames()">
   <svg class="tree-svg" viewBox="0 0 400 480" aria-hidden="true">
     <defs>
       <linearGradient id="pt-green" x1="0" y1="0" x2="0" y2="1">
@@ -39,6 +39,7 @@
     <div
       class="bauble"
       [class.offline]="!b.player.connected"
+      [class.mine]="b.mine"
       [style.left.%]="b.left"
       [style.top.%]="b.top"
       [title]="b.player.name"

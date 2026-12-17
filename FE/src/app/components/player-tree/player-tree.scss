@@ -92,6 +92,28 @@
   padding: 0 6px;
 }
 
+// La propria pallina: anello d'oro, davanti alle altre.
+.bauble.mine {
+  z-index: 1;
+
+  .ball {
+    box-shadow:
+      0 0 0 3px var(--xmas-white),
+      0 0 0 6px var(--xmas-gold),
+      0 4px 12px 6px rgb(232 164 0 / 45%);
+  }
+
+  .name {
+    margin-top: 5px;
+    padding: 0 10px;
+    background: var(--xmas-gold);
+  }
+}
+
+.tree.quiet .bauble:not(.mine) .name {
+  display: none;
+}
+
 .more {
   position: absolute;
   right: 0;

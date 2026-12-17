@@ -35,79 +35,88 @@
     </button>
   </div>
 
-  <header class="christmas-header">
-    <img src="nesea-natalizia.png" class="christmas-logo" alt="Nesea Natale" />
+  @if (inWaitingRoom()) {
+  <app-waiting-room
+    [players]="room()!.players"
+    [playerId]="playerId()"
+    [playerName]="myName()"
+    [cartellaId]="cartella()?.id"
+  />
+  } @else {
+    <header class="christmas-header">
+      <img src="nesea-natalizia.png" class="christmas-logo" alt="Nesea Natale" />
 
-    <div class="header-content">
-      <div class="event-badge">🎄 Tombola Natalizia 2026</div>
-      <h1>{{ myAvatar() }} Cartella #{{ cartella()?.id }}</h1>
-    </div>
-  </header>
+      <div class="header-content">
+        <div class="event-badge">🎄 Tombola Natalizia 2026</div>
+        <h1>{{ myAvatar() }} Cartella #{{ cartella()?.id }}</h1>
+      </div>
+    </header>
 
-  <section class="hero-number-card">
-    <span class="hero-label">ULTIMO NUMERO ESTRATTO</span>
+    <section class="hero-number-card">
+      <span class="hero-label">ULTIMO NUMERO ESTRATTO</span>
 
-    <app-number-bauble [number]="lastExtractedNumber()" />
+      <app-number-bauble [number]="lastExtractedNumber()" />
 
-    <div class="number-counter">Segnati {{ markedCount() }}/15</div>
-  </section>
+      <div class="number-counter">Segnati {{ markedCount() }}/15</div>
+    </section>
 
-  @if (cartella(); as card) {
+    @if (cartella(); as card) {
 
-  <div class="content-card ticket">
-    <div class="bingo-grid">
-      @for (row of card.grid; track $index) { @for (cell of row; track $index) {
+    <div class="content-card ticket">
+      <div class="bingo-grid">
+        @for (row of card.grid; track $index) { @for (cell of row; track $index) {
 
-      <div
-        class="grid-cell"
-        [class.marked]="isMarked(cell)"
-        [class.latest]="cell !== null && cell === lastExtractedNumber()"
-        [class.empty]="cell === null"
-      >
-        @if (cell !== null) { {{ cell }} }
+        <div
+          class="grid-cell"
+          [class.marked]="isMarked(cell)"
+          [class.latest]="cell !== null && cell === lastExtractedNumber()"
+          [class.empty]="cell === null"
+        >
+          @if (cell !== null) { {{ cell }} }
+        </div>
+
+        } }
       </div>
 
-      } }
-    </div>
+      <div class="legend">
+        <div>
+          <span class="legend-dot extracted"></span>
 
-    <div class="legend">
-      <div>
-        <span class="legend-dot extracted"></span>
+          Estratto
+        </div>
 
-        Estratto
-      </div>
+        <div>
+          <span class="legend-dot waiting"></span>
 
-      <div>
-        <span class="legend-dot waiting"></span>
-
-        Non estratto
+          Non estratto
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- VINCITE -->
+    <!-- VINCITE -->
 
-  <div class="content-card">
-    <h2 class="claim-title">Reclama vincita</h2>
+    <div class="content-card">
+      <h2 class="claim-title">Reclama vincita</h2>
 
-    <div class="claim-description">
-      Se hai completato una combinazione puoi chiamare il Banco.
+      <div class="claim-description">
+        Se hai completato una combinazione puoi chiamare il Banco.
+      </div>
+
+      <div class="claim-grid">
+        @for (type of winTypes; track type) {
+        <button
+          type="button"
+          class="claim-btn"
+          [class.tombola]="type === 'tombola'"
+          [disabled]="!canClaim(type)"
+          (click)="claimWin(type)"
+        >
+          {{ type | winType }}
+        </button>
+        }
+      </div>
     </div>
-
-    <div class="claim-grid">
-      @for (type of winTypes; track type) {
-      <button
-        type="button"
-        class="claim-btn"
-        [class.tombola]="type === 'tombola'"
-        [disabled]="!canClaim(type)"
-        (click)="claimWin(type)"
-      >
-        {{ type | winType }}
-      </button>
-      }
-    </div>
-  </div>
+    }
   }
 </div>
 

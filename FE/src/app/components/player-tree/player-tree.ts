@@ -8,6 +8,11 @@ const SLOTS: readonly [number, number][] = [
   [150, 330], [250, 330], [135, 392], [265, 392], [170, 262], [230, 262], [200, 118], [200, 312],
 ];
 
+/** Il posto più in vista, al centro dell'albero: va al giocatore in evidenza. */
+const CENTER_SLOT = 3;
+/** Gli altri posti, lasciando per ultimi quelli che coprirebbero il centro o ne sarebbero coperti. */
+const AROUND_CENTER = [0, 1, 2, 4, 5, 14, 8, 9, 10, 11, 12, 13, 6, 7, 15];
+
 const COLORS = ['var(--xmas-magenta)', 'var(--xmas-pine-bright)', 'var(--xmas-gold)', 'var(--xmas-ice)'];
 
 /** Festoni: punto iniziale, punto di controllo, punto finale, numero di lucine. */
@@ -32,6 +37,10 @@ const quad = (a: number, b: number, c: number, t: number) => (1 - t) * (1 - t) *
 })
 export class PlayerTree {
   readonly players = input<Player[]>([]);
+  /** Il giocatore da mettere in evidenza: la sua pallina è sempre al centro dell'albero. */
+  readonly highlightId = input<string | null>(null);
+  /** Sugli schermi stretti, con l'albero affollato, resta solo il nome in evidenza. */
+  readonly quietNames = input(false);
 
   protected readonly garlands = GARLANDS.map(([x0, y0, x1, y1, x2, y2]) => `M${x0} ${y0} Q${x1} ${y1} ${x2} ${y2}`);
 
@@ -53,18 +62,26 @@ export class PlayerTree {
     return `${(200 + Math.cos(a) * r).toFixed(1)},${(30 + Math.sin(a) * r).toFixed(1)}`;
   }).join(' ');
 
-  protected readonly baubles = computed(() =>
-    this.players()
-      .slice(0, SLOTS.length)
-      .map((player, i) => ({
-        player,
-        avatar: playerAvatar(player.cartellaId),
-        firstName: player.name.split(' ')[0],
-        left: SLOTS[i][0] / 4,
-        top: SLOTS[i][1] / 4.8,
-        color: COLORS[i % COLORS.length],
-      })),
-  );
+  protected readonly baubles = computed(() => {
+    const players = this.players();
+    const mine = players.find((player) => player.id === this.highlightId());
+    const others = players.filter((player) => player !== mine);
+    const shown = others.slice(0, SLOTS.length - (mine ? 1 : 0));
+    const free = mine ? AROUND_CENTER : SLOTS.map((_, slot) => slot);
+
+    const hang = (player: Player, slot: number) => ({
+      player,
+      mine: player === mine,
+      avatar: playerAvatar(player.cartellaId),
+      firstName: player === mine ? 'Tu' : player.name.split(' ')[0],
+      left: SLOTS[slot][0] / 4,
+      top: SLOTS[slot][1] / 4.8,
+      color: COLORS[slot % COLORS.length],
+    });
+
+    const baubles = shown.map((player, i) => hang(player, free[i]));
+    return mine ? [...baubles, hang(mine, CENTER_SLOT)] : baubles;
+  });
 
   protected readonly extra = computed(() => Math.max(0, this.players().length - SLOTS.length));
 }

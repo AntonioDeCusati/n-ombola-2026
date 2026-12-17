@@ -1,0 +1,22 @@
+<section class="waiting-room">
+  <img src="nesea-natalizia.png" class="logo" alt="Nesea Natale" />
+
+  <h1>Ci sei{{ firstName() ? ', ' + firstName() : '' }}!</h1>
+  <p class="intro">La tua pallina è appesa, giochi con la cartella #{{ cartellaId() }}.</p>
+
+  <app-player-tree
+    [players]="players()"
+    [highlightId]="playerId()"
+    [quietNames]="players().length > 8"
+  />
+
+  <p class="crowd" aria-live="polite">{{ crowd() }}</p>
+
+  <div class="status" role="status">
+    <span class="bell xmas-bell" aria-hidden="true">🔔</span>
+    <div>
+      <p class="status-title">Aspettiamo che il Banco dia il via</p>
+      <p class="status-hint">Resta su questa pagina: la partita comincia da sola.</p>
+    </div>
+  </div>
+</section>
