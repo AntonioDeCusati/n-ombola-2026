@@ -13,10 +13,6 @@ export class ApiService {
     return this.http.get<{ status: string; timestamp: number }>(`${this.baseUrl}/health`);
   }
 
-  getCartelleCount(): Observable<{ count: number }> {
-    return this.http.get<{ count: number }>(`${this.baseUrl}/cartelle/count`);
-  }
-
   getWinTypes(): Observable<{ winTypes: WinType[] }> {
     return this.http.get<{ winTypes: WinType[] }>(`${this.baseUrl}/win-types`);
   }

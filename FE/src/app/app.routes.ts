@@ -1,11 +1,15 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home.component';
-import { BancoComponent } from './pages/banco/banco.component';
-import { GiocatoreComponent } from './pages/giocatore/giocatore.component';
+import { Home } from './pages/home/home';
+import { LobbyDesk } from './pages/lobby-desk/lobby-desk';
+import { Giocatore } from './pages/giocatore/giocatore';
+import { JoinPlayer } from './pages/join-player/join-player';
+import { Banco } from './pages/banco/banco';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
-  { path: 'banco', component: BancoComponent },
-  { path: 'giocatore', component: GiocatoreComponent },
+  { path: '', component: Home },
+  { path: 'crea-banco', component: LobbyDesk },
+  { path: 'banco', component: Banco },
+  { path: 'giocatore', component: Giocatore },
+  { path: 'unisciti-giocatore', component: JoinPlayer },
   { path: '**', redirectTo: '' },
 ];

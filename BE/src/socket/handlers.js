@@ -2,18 +2,36 @@ import {
   createRoom,
   getRoom,
   getRoomInternal,
+  deleteRoom,
   joinRoom,
   startGame,
   extractNumber,
   claimWin,
   confirmWin,
   rejectWin,
-  removePlayerBySocket,
+  markDisconnectedBySocket,
+  removePlayerIfDisconnected,
   updatePlayerSocket,
+  getPlayerCartella,
   canExtract,
 } from '../services/roomService.js';
-import { getCartellaById } from '../services/cartellaService.js';
 import { getAck, getData } from './utils.js';
+
+// In lobby, tempo concesso a un giocatore disconnesso (es. refresh della pagina)
+// per riconnettersi mantenendo playerId e cartella. A partita iniziata non viene rimosso.
+const PLAYER_RECONNECT_GRACE_MS = 2 * 60_000;
+
+// `${roomId}:${playerId}` -> timeout di rimozione
+const pendingRemovals = new Map();
+
+function cancelPendingRemoval(roomId, playerId) {
+  const key = `${roomId}:${playerId}`;
+  const timer = pendingRemovals.get(key);
+  if (timer) {
+    clearTimeout(timer);
+    pendingRemovals.delete(key);
+  }
+}
 
 export function registerSocketHandlers(io) {
   io.on('connection', (socket) => {
@@ -43,6 +61,32 @@ export function registerSocketHandlers(io) {
       callback?.({ success: true, room: getRoom(roomId) });
     });
 
+    // Chiusura esplicita della stanza da parte del Banco ("Chiudi Stanza").
+    // Un semplice disconnect non la chiude: il Banco può rientrare con bank:rejoin-room.
+    socket.on('bank:close-room', (...args) => {
+      const callback = getAck(args);
+      const { roomId } = getData(args) ?? {};
+
+      if (socket.data.role !== 'bank' || socket.data.roomId !== roomId) {
+        return callback?.({ success: false, error: 'FORBIDDEN' });
+      }
+
+      io.to(`room:${roomId}`).emit('room:closed', { roomId });
+      io.in(`room:${roomId}`).socketsLeave(`room:${roomId}`);
+
+      for (const [key, timer] of pendingRemovals) {
+        if (key.startsWith(`${roomId}:`)) {
+          clearTimeout(timer);
+          pendingRemovals.delete(key);
+        }
+      }
+
+      deleteRoom(roomId);
+      socket.data.roomId = undefined;
+      console.log(`[room] stanza ${roomId} chiusa dal banco`);
+      callback?.({ success: true });
+    });
+
     socket.on('player:join-room', (...args) => {
       const callback = getAck(args);
       const { roomId, playerName, playerId } = getData(args) ?? {};
@@ -50,12 +94,17 @@ export function registerSocketHandlers(io) {
       if (playerId) {
         const room = getRoomInternal(roomId);
         if (room && updatePlayerSocket(roomId, playerId, socket.id)) {
+          cancelPendingRemoval(roomId, playerId);
           socket.join(`room:${roomId}`);
           socket.data.role = 'player';
           socket.data.roomId = roomId;
           socket.data.playerId = playerId;
-          const player = room.players.get(playerId);
-          const cartella = getCartellaById(player.cartellaId);
+          socket.to(`room:${roomId}`).emit('room:player-connection-changed', {
+            playerId,
+            connected: true,
+            room: getRoom(roomId),
+          });
+          const cartella = getPlayerCartella(roomId, playerId);
           return callback?.({ success: true, playerId, room: getRoom(roomId), cartella });
         }
       }
@@ -178,17 +227,31 @@ export function registerSocketHandlers(io) {
     });
 
     socket.on('disconnect', () => {
-      const info = removePlayerBySocket(socket.id);
+      const info = markDisconnectedBySocket(socket.id);
       if (info) {
         if (info.isBank) {
           io.to(`room:${info.roomId}`).emit('bank:disconnected', { room: info.room });
           console.log(`[room] banco disconnesso da ${info.roomId}`);
         } else if (info.playerId) {
-          io.to(`room:${info.roomId}`).emit('room:player-left', {
-            playerId: info.playerId,
+          const { roomId, playerId } = info;
+          io.to(`room:${roomId}`).emit('room:player-connection-changed', {
+            playerId,
+            connected: false,
             room: info.room,
           });
-          console.log(`[room] giocatore ${info.playerId} uscito da ${info.roomId}`);
+          console.log(
+            `[room] giocatore ${playerId} disconnesso da ${roomId}, attesa riconnessione (${PLAYER_RECONNECT_GRACE_MS / 1000}s)`,
+          );
+
+          cancelPendingRemoval(roomId, playerId);
+          const timer = setTimeout(() => {
+            pendingRemovals.delete(`${roomId}:${playerId}`);
+            const room = removePlayerIfDisconnected(roomId, playerId);
+            if (!room) return;
+            io.to(`room:${roomId}`).emit('room:player-left', { playerId, room });
+            console.log(`[room] giocatore ${playerId} uscito da ${roomId}`);
+          }, PLAYER_RECONNECT_GRACE_MS);
+          pendingRemovals.set(`${roomId}:${playerId}`, timer);
         }
       }
     });

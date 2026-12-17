@@ -1,0 +1,12 @@
+<!-- Il @for su un solo elemento ricrea la pallina quando cambia il numero,
+     così l'animazione di discesa riparte ogni volta. -->
+@for (n of [number()]; track n) {
+  <div
+    class="bauble"
+    [class.pine]="n !== null && n % 2 === 0"
+    [class.waiting]="n === null"
+    [class.landed]="landed()"
+  >
+    <span class="bauble-number">{{ n ?? '--' }}</span>
+  </div>
+}

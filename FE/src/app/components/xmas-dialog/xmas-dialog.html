@@ -1,0 +1,25 @@
+<div class="overlay" (click)="dismissed.emit()">
+  <div
+    #dialog
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="xmas-dialog-title"
+    tabindex="-1"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="candy" aria-hidden="true"></div>
+
+    <div class="icon" aria-hidden="true">{{ icon() }}</div>
+
+    <h2 id="xmas-dialog-title">{{ title() }}</h2>
+
+    <div class="body">
+      <ng-content />
+    </div>
+
+    <div class="actions">
+      <ng-content select="[dialog-actions]" />
+    </div>
+  </div>
+</div>

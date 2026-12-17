@@ -1,0 +1,20 @@
+<div class="caption">Cartella #{{ cartella().id }}</div>
+
+<div class="grid" role="table" [attr.aria-label]="'Cartella ' + cartella().id">
+  @for (row of cartella().grid; track $index; let rowIndex = $index) {
+    @for (cell of row; track $index) {
+      <span
+        class="cell"
+        role="cell"
+        [class.empty]="cell === null"
+        [class.hit]="isHit(cell)"
+        [class.win-row]="isWinRow(rowIndex)"
+      >{{ cell }}</span>
+    }
+  }
+</div>
+
+<p class="numbers">
+  <span class="numbers-label">{{ winRow() === null ? 'Tutti i numeri' : 'Riga vincente' }}</span>
+  {{ winningNumbers().join(' · ') }}
+</p>

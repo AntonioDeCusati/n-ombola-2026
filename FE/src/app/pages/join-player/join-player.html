@@ -1,0 +1,129 @@
+<div class="join-page">
+  <div class="page-header">
+    <button class="back-button" (click)="goback()">
+      <i class="bi bi-arrow-left"></i>
+    </button>
+
+    <div class="header-content">
+      <img
+        src="nesea-natalizia.png"
+        alt="Nesea Natale"
+        class="christmas-header-logo"
+      />
+      <h1>Entra nella Partita</h1>
+      <div class="subtitle">🎄 Tombola Natalizia Nesea 2026 🎄</div>
+    </div>
+
+    <div
+      [class.connection-pill]="connected()"
+      [class.disconnected-pill]="!connected()"
+    >
+
+      <i
+        class="bi"
+        [class.bi-wifi]="connected()"
+        [class.bi-wifi-off]="!connected()"
+      >
+      </i>
+
+      {{ connected() ? 'CONNESSO' : 'DISCONNESSO' }}
+    </div>
+  </div>
+
+  <div class="join-layout">
+    <div class="left-column">
+      <!-- CODICE STANZA -->
+
+      <div class="join-card christmas-card">
+        <div class="section-header">
+          <span class="section-title"> CODICE STANZA (4 CIFRE) </span>
+          <span class="section-helper"> Digita sotto </span>
+        </div>
+      </div>
+
+      <div class="code-grid">
+        @for (digit of roomDigits(); track $index) {
+
+        <div
+          class="digit-box"
+          [class.active]="$index === roomCode().length - 1"
+        >
+          {{ digit }}
+        </div>
+
+        }
+      </div>
+
+      @if (errorMessage(); as message) {
+        <div class="room-not-found" role="alert">{{ message }}</div>
+      } @else if (roomStatus(); as status) {
+        @if (status.error) {
+          <div class="room-not-found" role="status">{{ status.error }}</div>
+        } @else {
+          <div class="room-found" role="status">🎁 Stanza {{ status.code }} trovata</div>
+        }
+      }
+
+      <!-- NOME -->
+
+      <div class="join-card">
+         <div class="section-header">
+          <span class="name-label">IL TUO NOME O NICKNAME</span>
+          <button type="button" class="reset-button" (click)="resetName()">
+            <i class="bi bi-arrow-counterclockwise"></i>
+            Reset 
+          </button>
+         </div>
+
+        <input
+          class="name-input"
+          [value]="playerName()"
+          (input)="playerName.set($any($event.target).value)"
+        />
+      </div>
+
+    </div>
+
+    <div class="right-column">
+      <div class="keypad-card">
+        <div class="keypad">
+          @for(num of [1,2,3,4,5,6,7,8,9]; track num){
+
+          <button
+            type="button"
+            class="key-btn"
+            (click)="appendDigit(num.toString())"
+          >
+            {{ num }}
+          </button>
+
+          }
+
+          <button type="button" class="key-btn danger" (click)="clearCode()">
+            C
+          </button>
+
+          <button type="button" class="key-btn" (click)="appendDigit('0')">
+            0
+          </button>
+
+          <button
+            type="button"
+            class="key-btn secondary"
+            (click)="removeLastDigit()"
+          >
+            <i class="bi bi-backspace"></i>
+          </button>
+        </div>
+
+        <button
+          class="join-button"
+          [disabled]="!connected() || roomCode().length !== 4 || joining() || !playerName().trim()"
+          (click)="join()"
+        >
+          🎅 ENTRA IN STANZA
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

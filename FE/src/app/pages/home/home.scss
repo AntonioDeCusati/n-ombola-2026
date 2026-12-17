@@ -1,0 +1,159 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.page-container {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.logo-container {
+  text-align: center;
+  margin: 32px 0 48px;
+}
+
+.christmas-logo {
+  width: 220px;
+  max-width: 100%;
+  margin-bottom: 16px;
+}
+
+.logo-title {
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: var(--xmas-ink);
+
+  margin-bottom: 8px;
+}
+
+.christmas-subtitle {
+  color: var(--xmas-magenta);
+
+  font-size: 0.95rem;
+  font-weight: 700;
+
+  letter-spacing: 0.05em;
+
+  text-transform: uppercase;
+}
+
+
+.christmas-tagline {
+  width: 220px;
+  max-width: 100%;
+
+  margin-bottom: 40px;
+}
+
+.role-card {
+  position: relative;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--xmas-frost);
+  border-radius: 24px;
+  box-shadow: 0 4px 10px rgb(15 23 42 / 4%);
+}
+
+.role-badge {
+  position: absolute;
+  top: -13px;
+  right: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.role-badge-player {
+  color: white;
+  background: var(--xmas-magenta);
+}
+
+.role-badge-host {
+  background: var(--xmas-frost-light);
+  color: var(--xmas-muted);
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.role-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.6rem;
+}
+
+.player-icon {
+  border: 2px solid var(--xmas-magenta);
+  color: var(--xmas-magenta);
+}
+
+.host-icon {
+  border: 2px solid var(--xmas-frost);
+  color: var(--xmas-muted);
+}
+
+.role-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--xmas-ink);
+}
+
+.role-description {
+  margin-top: 8px;
+  color: var(--xmas-muted);
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+hr {
+  margin: 24px 0;
+  color: var(--xmas-frost-light);
+}
+
+.btn-player {
+  background: var(--xmas-magenta);
+  border: none;
+  color: white;
+  height: 56px;
+  border-radius: 16px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.btn-player:hover {
+  background: var(--xmas-magenta-deep);
+}
+
+.btn-host {
+  background: white;
+  border: 1px solid var(--xmas-frost);
+  color: var(--xmas-ink);
+  height: 56px;
+  border-radius: 16px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+
+  .logo-title {
+    font-size: 2.6rem;
+  }
+
+  .christmas-logo {
+    width: 180px;
+  }
+
+}
+// Scenetta innevata in fondo alla pagina.
+.home-scene {
+  margin-top: 40px;
+}

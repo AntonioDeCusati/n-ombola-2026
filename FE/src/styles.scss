@@ -1,5 +1,64 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
+@import '@fontsource-variable/fredoka/index.css';
+
+/* =====================================================
+   TEMA NATALIZIO
+   Il fucsia del brand fa da "rosso" di Natale, affiancato
+   da verde abete, oro e bianco neve.
+===================================================== */
+
+:root {
+  /* Brand */
+  --xmas-magenta: #ec008c;
+  --xmas-magenta-bright: #ff2ea5;
+  --xmas-magenta-deep: #b5006b;
+  --xmas-magenta-tint: #ffd6eb;
+  --xmas-magenta-soft: #fff2f8;
+
+  /* Abete: successo, conferme, accenti natalizi */
+  --xmas-pine: #17603a;
+  --xmas-pine-bright: #1f8a4c;
+  --xmas-pine-tint: #a7dcbc;
+  --xmas-pine-soft: #eaf6ef;
+
+  /* Oro: stelle, attese, evidenziazioni */
+  --xmas-gold: #e8a400;
+  --xmas-gold-deep: #a86a00;
+  --xmas-gold-soft: #fff6dc;
+
+  /* Ghiaccio: lucine, riflessi freddi */
+  --xmas-ice: #8fd3ff;
+
+  /* Errori */
+  --xmas-danger: #d92d20;
+  --xmas-danger-deep: #a8150b;
+  --xmas-danger-tint: #fdcfcb;
+  --xmas-danger-soft: #fdeeec;
+
+  /* Neutri */
+  --xmas-ink: #172033;
+  --xmas-ink-soft: #334155;
+  --xmas-muted: #64748b;
+  --xmas-muted-light: #94a3b8;
+  --xmas-frost: #dce4ef;
+  --xmas-frost-light: #edf1f7;
+  --xmas-snow: #f5f8fc;
+  --xmas-white: #ffffff;
+
+  /* Tipografia */
+  --xmas-font-display: 'Fredoka Variable', 'Segoe UI', system-ui, sans-serif;
+  --xmas-font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Sfondo: fiocchi di neve appena accennati + bagliori fucsia e abete */
+  --xmas-snow-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cdefs%3E%3Cpath id='a' d='M0 0v-12m0 5l-3-3m3 3l3-3'/%3E%3Cg id='f'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%23c3d1e4' stroke-width='1.3' stroke-linecap='round'%3E%3Cuse href='%23f' transform='translate(38 42)'/%3E%3Cuse href='%23f' transform='translate(118 112) scale(.65)'/%3E%3C/g%3E%3Cg fill='%23c3d1e4'%3E%3Ccircle cx='122' cy='30' r='1.5'/%3E%3Ccircle cx='30' cy='128' r='1.2'/%3E%3Ccircle cx='80' cy='82' r='1'/%3E%3C/g%3E%3C/svg%3E");
+
+  --xmas-page-bg:
+    radial-gradient(circle at 100% 0%, rgb(236 0 140 / 9%), transparent 34%),
+    radial-gradient(circle at 0% 100%, rgb(23 96 58 / 8%), transparent 32%),
+    var(--xmas-snow-pattern) 0 0 / 160px 160px,
+    var(--xmas-snow);
+}
 
 *,
 *::before,
@@ -11,6 +70,316 @@ html,
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--xmas-font-body);
+  color: var(--xmas-ink);
+  background: var(--xmas-snow);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Il font "gonfio" richiama le lettere innevate del logo:
+   lo usiamo per titoli, pulsanti e soprattutto per i numeri. */
+h1,
+h2,
+h3,
+h4,
+.btn,
+.number-cell,
+.number-counter,
+.grid-cell,
+.digit-box,
+.room-code,
+.card-title {
+  font-family: var(--xmas-font-display);
+}
+
+.number-cell,
+.grid-cell,
+.digit-box,
+.room-code {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================
+   ANIMAZIONI CONDIVISE
+===================================================== */
+
+/* Campanella che suona: vincita in attesa di verifica. */
+.xmas-bell {
+  display: inline-block;
+  transform-origin: 50% 10%;
+  animation: xmas-bell-ring 1.8s ease-in-out infinite;
+}
+
+@keyframes xmas-bell-ring {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  10% {
+    transform: rotate(16deg);
+  }
+
+  20% {
+    transform: rotate(-14deg);
+  }
+
+  30% {
+    transform: rotate(10deg);
+  }
+
+  40% {
+    transform: rotate(-7deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+/* Slitta della tombola: creata da CelebrationService direttamente nel body,
+   per questo lo stile è globale. Attraversa lo schermo da destra a sinistra. */
+.xmas-sleigh {
+  position: fixed;
+  top: 16vh;
+  left: 100%;
+  z-index: 100001;
+
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+
+  animation: xmas-sleigh-ride 4.5s ease-in-out forwards;
+}
+
+.xmas-sleigh-seat {
+  position: relative;
+  display: inline-block;
+}
+
+/* Babbo Natale sta dietro la sponda della slitta, che lo copre in basso. */
+.xmas-santa {
+  position: absolute;
+  bottom: 0.56em;
+  left: 50%;
+  font-size: 0.85em;
+  transform: translateX(-40%);
+}
+
+.xmas-sled {
+  position: relative;
+}
+
+@keyframes xmas-sleigh-ride {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(calc(-25vw - 25%), -5vh);
+  }
+
+  50% {
+    transform: translate(calc(-50vw - 50%), 2vh);
+  }
+
+  75% {
+    transform: translate(calc(-75vw - 75%), -4vh);
+  }
+
+  100% {
+    transform: translate(calc(-100vw - 100%), 0);
+  }
+}
+
+/* Livelli di DrawFxService, creati nel body: urna, pallina in volo, countdown. */
+.fx-urn {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5vh;
+
+  background: rgb(11 17 32 / 92%);
+  pointer-events: none;
+
+  canvas {
+    width: min(62vh, 80vw);
+    height: min(73vh, 94vw);
+    display: block;
+  }
+}
+
+.fx-urn-label {
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--xmas-muted-light);
+}
+
+.fx-urn-text {
+  margin: 0;
+  font-family: var(--xmas-font-display);
+  font-size: clamp(1.4rem, 4vh, 2.6rem);
+  font-weight: 700;
+  color: var(--xmas-muted-light);
+}
+
+.fx-urn.done .fx-urn-text {
+  color: var(--xmas-gold);
+  animation: fx-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+// Stesso aspetto della pallina dell'ultimo estratto (NumberBauble).
+.fx-fly {
+  --bauble: var(--xmas-magenta);
+  --bauble-deep: var(--xmas-magenta-deep);
+
+  position: fixed;
+  z-index: 99991;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 60%) 0 7%, transparent 26%),
+    radial-gradient(circle at 50% 45%, var(--bauble) 50%, var(--bauble-deep) 100%);
+  color: var(--xmas-white);
+  font-family: var(--xmas-font-display);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  will-change: transform;
+
+  &.pine {
+    --bauble: var(--xmas-pine-bright);
+    --bauble-deep: var(--xmas-pine);
+  }
+}
+
+.fx-countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+
+  display: grid;
+  place-items: center;
+  background: rgb(11 17 32 / 90%);
+
+  b {
+    grid-area: 1 / 1;
+    font-family: var(--xmas-font-display);
+    font-size: min(40vh, 30vw);
+    line-height: 1;
+    color: var(--xmas-white);
+    text-shadow: 0 0.05em 0 var(--xmas-magenta-deep);
+  }
+
+  b:last-child {
+    font-size: min(20vh, 14vw);
+    color: var(--xmas-gold);
+  }
+}
+
+@keyframes fx-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bell {
+    animation: none;
+  }
+
+  .xmas-sleigh {
+    display: none;
+  }
+}
+
+/* Banner di vincita a tutto schermo: proiettore del Banco e telefono del giocatore. */
+
+.win-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 99980;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+
+  background: rgb(11 17 32 / 92%);
+  color: var(--xmas-white);
+  text-align: center;
+  cursor: pointer;
+
+  animation: win-banner-in 0.4s ease-out;
+}
+
+.win-banner-tag {
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--xmas-gold);
+}
+
+.win-banner-title {
+  margin: 0;
+  font-family: var(--xmas-font-display);
+  font-size: min(22vh, 16vw);
+  font-weight: 700;
+  line-height: 0.95;
+  white-space: nowrap;
+  text-shadow: 0 0.06em 0 var(--xmas-magenta-deep);
+}
+
+.win-banner-who {
+  margin: 0;
+  font-family: var(--xmas-font-display);
+  font-size: min(7vh, 6vw);
+  font-weight: 600;
+  animation: win-banner-in 0.6s ease-out 0.6s backwards;
+}
+
+// Fascio di luce che attraversa lo schermo una volta.
+.win-beam {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, rgb(232 164 0 / 30%), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: win-beam 1.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.25s;
+}
+
+@keyframes win-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes win-beam {
+  to {
+    transform: translateX(560%) skewX(-18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win-banner,
+  .win-banner-who,
+  .win-beam {
+    animation: none;
+  }
 }

@@ -1,0 +1,239 @@
+<app-light-garland />
+
+<div class="player-container">
+  <div class="top-bar">
+    <button type="button" class="chip" (click)="goBack()">
+      <i class="bi bi-box-arrow-left" aria-hidden="true"></i>
+      Esci
+    </button>
+
+    @if (room(); as currentRoom) {
+    <div class="room-tag">
+      <span class="room-tag-label">Stanza</span>
+      <span class="room-tag-code">{{ currentRoom.id }}</span>
+    </div>
+    }
+
+    <!-- Da connessi basta l'icona; lo scollegamento invece va detto a parole. -->
+    <div class="chip connection" [class.offline]="!connected()" role="status">
+      <i class="bi" [class.bi-wifi]="connected()" [class.bi-wifi-off]="!connected()" aria-hidden="true"></i>
+      @if (connected()) {
+      <span class="visually-hidden">Connesso</span>
+      } @else {
+      Offline
+      }
+    </div>
+
+    <button
+      type="button"
+      class="chip sound-toggle"
+      [attr.aria-pressed]="sound.enabled()"
+      [attr.aria-label]="sound.enabled() ? 'Disattiva i suoni' : 'Attiva i suoni'"
+      (click)="sound.toggle()"
+    >
+      <span aria-hidden="true">{{ sound.enabled() ? '🔔' : '🔕' }}</span>
+    </button>
+  </div>
+
+  @if (inWaitingRoom()) {
+  <app-waiting-room
+    [players]="room()!.players"
+    [playerId]="playerId()"
+    [playerName]="myName()"
+    [cartellaId]="cartella()?.id"
+  />
+  } @else {
+    <header class="christmas-header">
+      <img src="nesea-natalizia.png" class="christmas-logo" alt="Nesea Natale" />
+
+      <div class="header-content">
+        <div class="event-badge">🎄 Tombola Natalizia 2026</div>
+        <h1>{{ myAvatar() }} Cartella #{{ cartella()?.id }}</h1>
+      </div>
+    </header>
+
+    <section class="hero-number-card">
+      <span class="hero-label">ULTIMO NUMERO ESTRATTO</span>
+
+      <app-number-bauble [number]="lastExtractedNumber()" />
+
+      <div class="number-counter">Segnati {{ markedCount() }}/15</div>
+    </section>
+
+    @if (cartella(); as card) {
+
+    <div class="content-card ticket">
+      <div class="bingo-grid">
+        @for (row of card.grid; track $index) { @for (cell of row; track $index) {
+
+        <div
+          class="grid-cell"
+          [class.marked]="isMarked(cell)"
+          [class.latest]="cell !== null && cell === lastExtractedNumber()"
+          [class.empty]="cell === null"
+        >
+          @if (cell !== null) { {{ cell }} }
+        </div>
+
+        } }
+      </div>
+
+      <div class="legend">
+        <div>
+          <span class="legend-dot extracted"></span>
+
+          Estratto
+        </div>
+
+        <div>
+          <span class="legend-dot waiting"></span>
+
+          Non estratto
+        </div>
+      </div>
+    </div>
+
+    <!-- VINCITE -->
+
+    <div class="content-card">
+      <h2 class="claim-title">Reclama vincita</h2>
+
+      <div class="claim-description">
+        Se hai completato una combinazione puoi chiamare il Banco.
+      </div>
+
+      <div class="claim-grid">
+        @for (type of winTypes; track type) {
+        <button
+          type="button"
+          class="claim-btn"
+          [class.tombola]="type === 'tombola'"
+          [disabled]="!canClaim(type)"
+          (click)="claimWin(type)"
+        >
+          {{ type | winType }}
+        </button>
+        }
+      </div>
+    </div>
+    }
+  }
+</div>
+
+@if (pendingWin()) {
+
+<div class="modal-overlay">
+  <div class="waiting-modal">
+    <div class="waiting-icon"><span class="xmas-bell">🔔</span></div>
+
+    <h2>{{ pendingWin() | winType | uppercase }}</h2>
+
+    <p>Richiesta inviata al Banco</p>
+
+    <div class="waiting-info">
+      <div class="spinner-border text-light"></div>
+
+      <span> Verifica della vincita in corso... </span>
+    </div>
+
+    <div class="waiting-message">
+      Attendere la conferma o il rifiuto della vincita.
+    </div>
+
+    <p>
+      Pari merito con qualcuno? Decidete tra voi: <strong>Dividiamo il premio 🤝</strong> oppure
+      <strong>Sfidiamoci con sasso carta forbice ⚔️</strong>
+    </p>
+  </div>
+</div>
+
+} @if (winResult(); as result) {
+@if (result.success) {
+
+<!-- Stesso banner del proiettore del Banco. -->
+<div class="win-banner" role="status">
+  <i class="win-beam" aria-hidden="true"></i>
+  <span class="win-banner-tag">CONFERMATA DAL BANCO</span>
+  <h2 #resultTitle class="win-banner-title">{{ result.winType | winType:'label' | uppercase }}!</h2>
+  @for (winner of result.winners; track winner.playerId) {
+  <p class="win-banner-who">{{ avatarOf(winner.playerId) }} {{ winner.playerName }}</p>
+  }
+
+  <button type="button" class="finale-btn" (click)="winResult.set(null)">
+    {{ result.winType === 'tombola' ? 'Continua' : 'Chiudi' }}
+  </button>
+</div>
+
+} @else {
+
+<app-xmas-dialog icon="❌" [title]="(result.winType | winType:'label') + ' non confermata'" (dismissed)="winResult.set(null)">
+  <p>
+    Il Banco non ha confermato la vincita di
+    @for (winner of result.winners; track winner.playerId; let last = $last) {
+    <strong>{{ avatarOf(winner.playerId) }} {{ winner.playerName }}</strong>{{ last ? '.' : ' e ' }}
+    }
+    Si continua a giocare.
+  </p>
+
+  <div dialog-actions>
+    <button type="button" class="notice-btn" (click)="winResult.set(null)">Ho capito</button>
+  </div>
+</app-xmas-dialog>
+
+}
+}
+
+@if (showFinale()) {
+<app-christmas-finale [wins]="finaleEntries()">
+  <div finale-actions>
+    <button type="button" class="finale-btn" (click)="leaveFinale()">
+      🏠 Torna alla Home
+    </button>
+  </div>
+</app-christmas-finale>
+}
+
+@if (sharedWin(); as claim) {
+<app-xmas-dialog
+  icon="🤝"
+  [title]="'Pari merito: ' + (claim.type | winType:'label') + '!'"
+  (dismissed)="dismissSharedWin()"
+>
+  <p>
+    <strong>{{ avatarOf(claim.playerId) }} {{ claim.playerName }}</strong> ha chiamato una
+    combinazione che hai anche tu. Tocca «Ci sono anch'io», poi scegliete tra voi:
+  </p>
+  <p><strong>Dividiamo il premio 🤝</strong></p>
+  <p>oppure</p>
+  <p><strong>Sfidiamoci con sasso carta forbice ⚔️</strong></p>
+
+  <div dialog-actions>
+    <button type="button" class="notice-btn" (click)="joinSharedWin(claim.type)">
+      🙋 Ci sono anch'io
+    </button>
+    <button type="button" class="dismiss-btn" (click)="dismissSharedWin()">Non ora</button>
+  </div>
+</app-xmas-dialog>
+}
+
+@if (claimError(); as message) {
+<app-xmas-dialog icon="🔔" title="Richiesta non accettata" (dismissed)="claimError.set(null)">
+  <p>{{ message }}</p>
+
+  <div dialog-actions>
+    <button type="button" class="notice-btn" (click)="claimError.set(null)">Ho capito</button>
+  </div>
+</app-xmas-dialog>
+}
+
+@if (notice(); as n) {
+<app-xmas-dialog [icon]="n.icon" [title]="n.title" (dismissed)="dismissNotice()">
+  <p>{{ n.message }}</p>
+
+  <div dialog-actions>
+    <button type="button" class="notice-btn" (click)="dismissNotice()">
+      🏠 Torna alla Home
+    </button>
+  </div>
+</app-xmas-dialog>
+}

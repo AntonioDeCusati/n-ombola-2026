@@ -1,0 +1,236 @@
+<app-light-garland />
+
+<div class="game-page">
+  <header class="christmas-header">
+    <button class="header-action" (click)="askExit()">
+      <i class="bi bi-box-arrow-left"></i>
+      Esci
+    </button>
+    <img src="nesea-natalizia.png" class="hero-logo" alt="Nesea Natale" />
+
+    <div class="hero-content">
+      <div class="hero-badge">🎄 Tombola Natalizia Nesea 2026 🎄</div>
+      <h1>Tombola Aziendale</h1>
+    </div>
+
+    @if (room(); as currentRoom) {
+    <div class="room-tag">
+      <span class="room-tag-label">Codice stanza</span>
+      <span class="room-tag-code">{{ currentRoom.id }}</span>
+    </div>
+    }
+
+    <button
+      type="button"
+      class="header-action sound-toggle"
+      [attr.aria-pressed]="sound.enabled()"
+      [attr.aria-label]="sound.enabled() ? 'Disattiva i suoni' : 'Attiva i suoni'"
+      (click)="sound.toggle()"
+    >
+      <span aria-hidden="true">{{ sound.enabled() ? '🔔' : '🔕' }}</span>
+      Suoni
+    </button>
+  </header>
+
+  <section class="hero-number">
+    <div class="last-number-card">
+      <span class="number-label"> ULTIMO NUMERO ESTRATTO </span>
+
+      <app-number-bauble [number]="lastNumber()" [landed]="landed()" />
+
+      <div class="number-counter">Estratti {{ extractedCount() }}/90</div>
+      <button
+        class="extract-btn"
+        [disabled]="loading() || drawing() || cooldownMs() > 0 || !!pendingWinClaim()"
+        (click)="extractNumber()"
+      >
+        @if (drawing()) {
+        🎰 Estrazione in corso…
+        } @else if (cooldownMs() > 0) {
+        ⏳ Attendi {{ cooldownSeconds() }}s…
+        } @else {
+        🎲 ESTRAI NUMERO
+        }
+      </button>
+      @if (autoExtraction()) {
+      <button class="auto-card" (click)="toggleAutoExtraction()">
+        <div class="auto-title">🤖 Estrazione automatica attiva</div>
+
+        <div class="auto-countdown">
+          ⏳ Prossimo numero tra {{ countdown() }}s
+        </div>
+
+        <!-- Bastoncino di zucchero che si consuma fino alla prossima estrazione.
+             Ricreato a ogni ciclo automatico per restare allineato al timer. -->
+        <span class="candy-track" aria-hidden="true">
+          @for (current of [cycle()]; track current) {
+          <span
+            class="candy-fill"
+            [style.animation-duration.s]="autoSeconds()"
+          ></span>
+          }
+        </span>
+      </button>
+      } @if (!autoExtraction()) {
+      <button class="auto-card inactive" (click)="toggleAutoExtraction()">
+        <div class="auto-title">▶️ Attiva estrazione automatica</div>
+      </button>
+      }
+
+      <div class="speed-picker" role="group" aria-label="Ritmo dell'estrazione automatica">
+        <span class="speed-label">Un numero ogni</span>
+        @for (option of autoSpeedOptions; track option) {
+        <button
+          type="button"
+          class="speed-option"
+          [class.selected]="autoSeconds() === option"
+          [attr.aria-pressed]="autoSeconds() === option"
+          (click)="setAutoSpeed(option)"
+        >
+          {{ option }}s
+        </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (pendingWinClaim(); as claim) {
+
+  <div class="win-verification-card">
+    <h3>🏆 Verifica Vincita</h3>
+
+    @for (claimant of claimants(); track claimant.playerId) {
+    <p>
+      {{ avatarOf(claimant.playerId) }} {{ claimant.playerName }} ha dichiarato
+      <strong>{{ claim.type | winType }}</strong>
+    </p>
+    }
+
+    <div class="actions">
+      <button class="confirm-btn" [disabled]="winnerIds().length === 0" (click)="confirmWin()">
+        ✅ Conferma
+      </button>
+
+      <button class="reject-btn" (click)="rejectWin()">❌ Rifiuta</button>
+    </div>
+  </div>
+
+  }
+
+  <section class="board-card">
+    <div class="board-grid">
+      @for (number of boardNumbers; track number) {
+      <div
+        class="number-cell"
+        [class.extracted]="isExtracted(number)"
+        [class.latest]="isLastExtracted(number)"
+      >
+        {{ number }}
+      </div>
+
+      }
+    </div>
+  </section>
+</div>
+
+@if (pendingWinClaim(); as claim) {
+
+<div class="modal-overlay">
+  <div class="claim-modal">
+    <div class="claim-icon"><span class="xmas-bell">🔔</span></div>
+
+    <div class="claim-badge">VERIFICA VINCITA</div>
+
+    <h2>{{ claim.type | winType | uppercase }}</h2>
+
+    @if (claimants().length > 1) {
+    <p class="claim-player">
+      Pari merito: tocca un nome per toglierlo dai vincitori, ad esempio dopo la sfida.
+    </p>
+    }
+
+    <div class="claimants">
+      @for (claimant of claimants(); track claimant.playerId) {
+      <div class="claimant" [class.excluded]="!winnerIds().includes(claimant.playerId)">
+        @if (claimants().length > 1) {
+        <button
+          type="button"
+          class="claimant-toggle"
+          [attr.aria-pressed]="winnerIds().includes(claimant.playerId)"
+          (click)="toggleWinner(claimant.playerId)"
+        >
+          {{ winnerIds().includes(claimant.playerId) ? '✅' : '✖️' }}
+          {{ avatarOf(claimant.playerId) }} {{ claimant.playerName }}
+        </button>
+        } @else {
+        <p class="claim-player">
+          Giocatore
+          <span class="player-name">
+            {{ avatarOf(claimant.playerId) }} {{ claimant.playerName }}
+          </span>
+        </p>
+        }
+
+        @if (claimant.cartella; as card) {
+        <app-mini-cartella
+          [cartella]="card"
+          [extracted]="extractedNumbers()"
+          [winRow]="claimant.row"
+        />
+        }
+      </div>
+      }
+    </div>
+
+    <div class="claim-alert">
+      L'estrazione è stata temporaneamente sospesa. Verificare la cartella prima
+      di procedere.
+    </div>
+
+    <div class="claim-actions">
+      <button class="reject-btn" (click)="rejectWin()">❌ Rifiuta</button>
+
+      <button class="confirm-btn" [disabled]="winnerIds().length === 0" (click)="confirmWin()">
+        ✅ Conferma
+      </button>
+    </div>
+  </div>
+</div>
+
+}
+
+@if (winBanner(); as win) {
+<div class="win-banner" role="status" (click)="winBanner.set(null)">
+  <i class="win-beam" aria-hidden="true"></i>
+  <span class="win-banner-tag">CONFERMATA DAL BANCO</span>
+  <h2 #winTitle class="win-banner-title">{{ win.type | winType:'label' | uppercase }}!</h2>
+  @for (winner of win.winners; track winner.id) {
+  <p class="win-banner-who">{{ winner.avatar }} {{ winner.name }}</p>
+  }
+</div>
+}
+
+@if (exitDialogOpen() && room(); as currentRoom) {
+<app-room-exit-dialog
+  [roomId]="currentRoom.id"
+  [playerCount]="currentRoom.playerCount"
+  (keepSession)="keepSession()"
+  (newSession)="newSession()"
+  (closeRoom)="closeRoom()"
+  (stay)="stay()"
+/>
+}
+
+@if (finaleOpen()) {
+<app-christmas-finale [wins]="finaleEntries()">
+  <div finale-actions class="finale-actions">
+    <button type="button" class="finale-btn primary" (click)="newSession()">
+      🎁 Nuova sessione
+    </button>
+
+    <button type="button" class="finale-btn" (click)="closeRoom()">
+      🏠 Chiudi la stanza
+    </button>
+  </div>
+</app-christmas-finale>
+}

@@ -1,0 +1,583 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.bank-page {
+  padding: 24px;
+  min-height: calc(100vh - 54px); // 54px: ghirlanda di lucine
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.bank-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+
+  border-bottom: 1px solid var(--xmas-frost);
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  min-width: 280px;
+}
+
+.header-logo {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+.brand-section h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--xmas-ink);
+}
+
+.brand-section span {
+  color: var(--xmas-muted);
+  font-size: 0.95rem;
+}
+
+.header-badges {
+  display: flex;
+  gap: 12px;
+}
+
+.room-pill,
+.waiting-pill,
+.server-pill {
+  display: flex;
+  align-items: center;
+
+  padding: 10px 18px;
+
+  background: white;
+
+  border-radius: 14px;
+
+  border: 1px solid var(--xmas-frost);
+}
+
+.room-pill strong {
+  margin-left: 6px;
+}
+
+.waiting-pill {
+  color: var(--xmas-gold-deep);
+}
+
+.server-pill {
+  margin-left: auto;
+  gap: 8px;
+}
+
+.server-dot {
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: var(--xmas-pine-bright);
+}
+
+.offline .server-dot {
+  background: var(--xmas-danger);
+}
+
+.header-action {
+  height: 50px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 0 18px;
+
+  border-radius: 14px;
+
+  border: 1px solid var(--xmas-frost);
+
+  background: white;
+}
+
+/* ==========================================
+   HERO
+========================================== */
+
+.hero-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 28px;
+}
+
+.hero-tag {
+  display: inline-block;
+
+  margin-bottom: 12px;
+
+  padding: 8px 14px;
+
+  border-radius: 999px;
+
+  background: var(--xmas-magenta-soft);
+
+  border: 1px solid var(--xmas-magenta-tint);
+
+  color: var(--xmas-magenta);
+
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.hero-section h1 {
+  margin: 0 0 8px;
+
+  font-size: 3rem;
+  font-weight: 800;
+
+  color: var(--xmas-ink);
+}
+
+.hero-section p {
+  margin: 0;
+
+  color: var(--xmas-muted);
+}
+
+.prize-panel {
+  display: flex;
+  gap: 16px;
+}
+
+.prize-item {
+  min-width: 140px;
+
+  padding: 18px;
+
+  border-radius: 20px;
+
+  border: 1px solid var(--xmas-frost);
+
+  background: white;
+
+  text-align: center;
+}
+
+.prize-item small {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: var(--xmas-muted-light);
+
+  font-weight: 600;
+}
+
+.prize-item strong {
+  font-size: 1.7rem;
+}
+
+/* ==========================================
+   GRID
+========================================== */
+
+.content-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    560px;
+
+  gap: 24px;
+}
+
+/* ==========================================
+   CARD
+========================================== */
+
+.bank-card {
+  background: white;
+
+  border: 1px solid var(--xmas-frost);
+  border-radius: 28px;
+
+  padding: 28px;
+
+  box-shadow:
+    0 2px 10px rgb(15 23 42 / 3%);
+
+  margin-bottom: 24px;
+}
+
+.room-card {
+  background:
+    linear-gradient(
+      135deg,
+      #ffffff,
+      var(--xmas-magenta-soft)
+    );
+}
+
+/* ==========================================
+   ROOM
+========================================== */
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 32px;
+}
+
+.card-header span:first-child {
+  color: var(--xmas-muted);
+  font-weight: 700;
+}
+
+.state-pill {
+  color: var(--xmas-pine-bright);
+  font-weight: 700;
+}
+
+.room-code {
+  text-align: center;
+
+  font-size: 8rem;
+  line-height: 1;
+
+  font-weight: 800;
+
+  color: var(--xmas-magenta);
+}
+
+.room-description {
+  text-align: center;
+
+  margin-top: 12px;
+
+  color: var(--xmas-muted);
+}
+
+.card-actions {
+  display: flex;
+
+  gap: 16px;
+
+  margin-top: 32px;
+}
+
+.secondary-btn {
+  flex: 1;
+
+  height: 56px;
+
+  border-radius: 16px;
+
+  border: 1px solid var(--xmas-frost);
+
+  background: white;
+
+  font-weight: 600;
+}
+
+/* ==========================================
+   QR
+========================================== */
+
+.qr-section {
+  display: flex;
+  gap: 24px;
+}
+
+.qr-wrapper {
+  display: block;
+  flex-shrink: 0;
+}
+
+.qr-content h3 {
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.qr-content p {
+  color: var(--xmas-muted);
+}
+
+.qr-content a {
+  color: var(--xmas-magenta);
+  font-weight: 700;
+}
+
+/* ==========================================
+   PLAYERS
+========================================== */
+
+.players-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 20px;
+}
+
+.players-header h3 {
+  margin: 0;
+}
+
+.live-badge {
+  color: var(--xmas-pine-bright);
+
+  padding: 5px 10px;
+
+  border-radius: 999px;
+
+  border: 1px solid var(--xmas-pine-tint);
+}
+
+.players-counter {
+  margin-left: auto;
+
+  color: var(--xmas-magenta);
+  font-weight: 700;
+}
+
+.search-input {
+  width: 100%;
+
+  height: 52px;
+
+  padding: 0 16px;
+
+  margin-bottom: 20px;
+
+  border: 1px solid var(--xmas-frost);
+  border-radius: 14px;
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  padding: 14px;
+
+  border-radius: 18px;
+
+  border: 1px solid var(--xmas-frost-light);
+
+  margin-bottom: 12px;
+}
+
+.avatar {
+  width: 50px;
+  height: 50px;
+
+  border-radius: 50%;
+
+  background: var(--xmas-magenta-soft);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 1.7rem;
+  line-height: 1;
+  border: 1px solid var(--xmas-magenta-tint);
+}
+
+.player-data {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+}
+
+.player-data span {
+  color: var(--xmas-muted);
+}
+
+.ready-badge {
+  padding: 6px 12px;
+
+  border-radius: 999px;
+
+  background: var(--xmas-pine-soft);
+
+  color: var(--xmas-pine-bright);
+
+  font-weight: 700;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  padding: 28px 24px 36px;
+
+  text-align: center;
+
+  color: var(--xmas-muted);
+
+  app-xmas-scene {
+    width: 96px;
+    margin-bottom: 8px;
+  }
+
+  strong {
+    font-family: var(--xmas-font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--xmas-ink);
+  }
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.footer-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-top: 24px;
+
+  padding: 24px;
+
+  background: white;
+
+  border-radius: 28px;
+
+  border: 1px solid var(--xmas-frost);
+}
+
+.footer-panel h4 {
+  margin: 0 0 6px;
+}
+
+.footer-panel p {
+  margin: 0;
+
+  color: var(--xmas-muted);
+}
+
+.footer-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.close-room-btn {
+  height: 58px;
+
+  padding: 0 24px;
+
+  border-radius: 16px;
+
+  border: 1px solid var(--xmas-frost);
+
+  background: white;
+}
+
+.start-game-btn {
+  min-width: 260px;
+  height: 58px;
+
+  border: none;
+  border-radius: 16px;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--xmas-magenta-bright),
+      var(--xmas-magenta)
+    );
+
+  color: white;
+
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.start-game-btn:disabled {
+  background: black;
+
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1200px) {
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .bank-page {
+    padding: 16px;
+  }
+
+  .bank-header,
+  .hero-section,
+  .footer-panel,
+  .qr-section {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-badges {
+    flex-direction: column;
+  }
+
+  .room-code {
+    font-size: 4.5rem;
+  }
+
+  .card-actions,
+  .footer-actions {
+    flex-direction: column;
+  }
+
+  .start-game-btn {
+    width: 100%;
+    min-width: unset;
+  }
+}
+// Giocatore momentaneamente disconnesso: tiene la sua cartella per qualche minuto.
+.player-card.offline .avatar,
+.player-card.offline .player-data {
+  opacity: .5;
+}
+
+.offline-badge {
+  background: var(--xmas-frost-light);
+
+  color: var(--xmas-muted);
+}
+
+.offline-count {
+  color: var(--xmas-muted);
+  font-weight: 600;
+}

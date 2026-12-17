@@ -13,6 +13,17 @@ n-ombola-2026/
 
 ## Quick start
 
+Dalla cartella principale, un solo terminale per BE e FE:
+
+```bash
+npm run setup   # solo la prima volta: installa le dipendenze
+npm start       # avvia BE e FE insieme (Ctrl+C per fermarli)
+```
+
+Apri `http://localhost:4200`
+
+### In alternativa, in due terminali separati
+
 **Terminale 1 — Backend:**
 ```bash
 cd BE
@@ -32,9 +43,9 @@ Apri `http://localhost:4200`
 ## Flusso di gioco
 
 1. **Banco** crea partita → ottiene codice a 4 cifre
-2. **Giocatori** entrano con il codice → ricevono cartella random (max 50)
+2. **Giocatori** entrano con il codice → ricevono una cartella generata al momento (nessun limite di giocatori)
 3. **Banco** avvia partita
-4. **Banco** estrae numeri (debounce 2.5s)
+4. **Banco** estrae numeri (pausa minima di 2s tra due estrazioni)
 5. **Giocatore** chiama vincita (Ambo → Tombola)
 6. **Banco** conferma o rifiuta → partita riprende o termina (Tombola)
 

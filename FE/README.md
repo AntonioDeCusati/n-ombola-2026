@@ -14,7 +14,14 @@ npm install
 npm start
 ```
 
-Richiede BE attivo su `http://localhost:3000`.
+Richiede il backend attivo sulla porta 3000. Il server Angular inoltra `/api` e
+`/socket.io` al backend tramite `proxy.conf.json`.
+
+Per provare il QR da smartphone sulla stessa rete, avvia `npm start -- --host 0.0.0.0`
+e apri la lobby del banco all'indirizzo LAN del PC (ad esempio `http://192.168.1.10:4200`).
+Il QR usa l'indirizzo con cui è stata aperta la lobby. In produzione, configura l'host
+del frontend per inoltrare `/api` e `/socket.io` al backend, incluso l'upgrade WebSocket,
+e per servire Angular quando si apre direttamente `/unisciti-giocatore`.
 
 Configurazione in `src/environments/environment.ts`:
 - `apiUrl` → REST
@@ -33,9 +40,6 @@ import { ApiService } from './services/api.service';
 
 // Verifica che il BE sia online
 this.api.healthCheck().subscribe(res => console.log(res.status));
-
-// Quante cartelle esistono (50)
-this.api.getCartelleCount().subscribe(res => console.log(res.count));
 
 // Tipi vincita: ambo, terna, quaterna, cinquina, tombola
 this.api.getWinTypes().subscribe(res => console.log(res.winTypes));
@@ -86,7 +90,7 @@ const res = await this.socket.rejoinBankRoom('1234');
 // 3. Avvia partita (almeno 1 giocatore in stanza)
 const res = await this.socket.startGame(roomId);
 
-// 4. Estrai numero (debounce 2.5s tra estrazioni)
+// 4. Estrai numero (pausa di 2s tra estrazioni, vedi room.debounceMs)
 const res = await this.socket.extractNumber(roomId);
 if (!res.success && res.error === 'DEBOUNCE') {
   console.log('Aspetta', res.waitMs, 'ms');
@@ -182,7 +186,7 @@ Definiti in `src/app/models/tombola.models.ts`:
 Banco: createRoom() → comunica room.id (4 cifre)
 Giocatore: joinRoom(id, nome) → riceve cartella random
 Banco: startGame(id)
-Banco: extractNumber(id) ogni ~2.5s
+Banco: extractNumber(id) ogni ~2s o più
 Giocatore: claimWin(id, playerId, tipo) → status = paused
 Banco: confirmWin(id) o rejectWin(id) → riprende o finisce (tombola)
 ```
@@ -200,7 +204,9 @@ Banco: confirmWin(id) o rejectWin(id) → riprende o finisce (tombola)
 | `game:win-rejected` | tutti in stanza | banco rifiuta |
 | `game:finished` | tutti in stanza | tombola confermata |
 | `room:player-joined` | tutti in stanza | nuovo giocatore |
-| `room:player-left` | tutti in stanza | giocatore esce |
+| `room:player-left` | tutti in stanza | giocatore esce (dopo 2 min di disconnessione) |
+| `room:player-connection-changed` | tutti in stanza | giocatore si disconnette / si riconnette |
+| `room:closed` | tutti in stanza | il banco chiude la stanza |
 | `bank:disconnected` | tutti in stanza | banco si disconnette |
 
 ---

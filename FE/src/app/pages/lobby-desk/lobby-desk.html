@@ -1,0 +1,181 @@
+<app-light-garland />
+
+<div class="bank-page">
+  <header class="bank-header">
+    <div class="brand-section">
+      <img src="nesea-natalizia.png" alt="Nesea Natale" class="header-logo" />
+
+      <div>
+        <h2>Tombola Aziendale</h2>
+
+        <span>Console Gestione Banco</span>
+      </div>
+    </div>
+
+    <div class="header-badges">
+      <div class="room-pill">
+        SALA:
+        <strong>{{ room()?.id }}</strong>
+      </div>
+
+      <div class="waiting-pill">⏳ In attesa giocatori</div>
+    </div>
+
+    <div class="server-pill" [class.offline]="!connected()">
+      <span class="server-dot"></span>
+
+      {{ connected() ? 'Server Online' : 'Server Offline' }}
+    </div>
+
+    <button class="header-action" (click)="askExit()">
+      <i class="bi bi-box-arrow-right"></i>
+      Esci
+    </button>
+  </header>
+
+  <!-- HERO -->
+
+  <section class="hero-section">
+    <div>
+      <span class="hero-tag"> TOMBOLA NATALIZIA NESEA 2026 </span>
+
+      <h1>Accesso Partecipanti alla Partita</h1>
+
+      <p>
+        Invita i colleghi a scannerizzare il QR Code oppure ad inserire il
+        codice di accesso dal proprio smartphone.
+      </p>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+
+  <div class="content-grid">
+    <!-- LEFT -->
+
+    <section class="left-content">
+      <div class="bank-card room-card">
+        <div class="card-header">
+          <span> CODICE STANZA ACCESSO </span>
+
+          <span class="state-pill"> ● Stanza Aperta </span>
+        </div>
+
+        <div class="room-code">{{ room()?.id }}</div>
+
+        <div class="room-description">
+          Inserisci il codice dal tuo smartphone
+        </div>
+      </div>
+
+      @if (inviteUrl(); as url) {
+        <div class="bank-card">
+          <div class="qr-section">
+            <qrcode
+              class="qr-wrapper"
+              [qrdata]="url"
+              [width]="180"
+              [margin]="4"
+              aria-hidden="true"
+            />
+
+            <div class="qr-content">
+              <h3>Inquadra il QR con la fotocamera</h3>
+              <p>Apri il link, inserisci il tuo nome e conferma l’ingresso in stanza.</p>
+              <a [href]="url">Apri il link di invito</a>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- RIGHT -->
+
+    <section class="right-content">
+      <div class="bank-card players-card">
+        <div class="players-header">
+          <h3>Giocatori Connessi</h3>
+
+          <span class="live-badge"> LIVE </span>
+          <div class="players-counter">
+            n° partecipanti: {{ playerCount() }}
+            @if (offlineCount() > 0) {
+            <span class="offline-count"> ({{ offlineCount() }} offline)</span>
+            }
+          </div>
+        </div>
+
+        <app-player-tree [players]="players()" />
+
+        <input
+          class="search-input"
+          placeholder="Cerca giocatore..."
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+
+        @for ( player of filteredPlayers(); track player.id ) {
+
+        <div class="player-card" [class.offline]="!player.connected">
+          <div class="avatar" aria-hidden="true">{{ avatarOf(player.cartellaId) }}</div>
+
+          <div class="player-data">
+            <strong> {{ player.name }} </strong>
+
+            <span> Cartella #{{ player.cartellaId }} </span>
+          </div>
+
+          @if (player.connected) {
+          <span class="ready-badge"> PRONTO </span>
+          } @else {
+          <span class="ready-badge offline-badge"> OFFLINE </span>
+          }
+        </div>
+        } @if(playerCount() === 0) {
+
+        <div class="empty-state">
+          <strong>Nessun giocatore collegato</strong>
+          <span>I giocatori entrano dal telefono con il codice {{ room()?.id }}.</span>
+        </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+
+  <footer class="footer-panel">
+    <div>
+      <h4>Banco pronto per l'estrazione</h4>
+
+      <p>Il tabellone verrà mostrato a tutti i giocatori collegati.</p>
+    </div>
+
+    <div class="footer-actions">
+      <button class="close-room-btn" (click)="askExit()">
+        Chiudi Stanza
+      </button>
+
+      <button
+        class="start-game-btn"
+        [disabled]="playerCount() === 0 || starting()"
+        (click)="startGame()"
+      >
+        <i class="bi bi-play-circle-fill"></i>
+        @if(playerCount() === 1) { Avvia Partita {{ playerCount() }} giocatore }
+        @else { Avvia Partita {{ playerCount() }} giocatori }
+      </button>
+    </div>
+  </footer>
+</div>
+
+@if (exitDialogOpen() && room(); as currentRoom) {
+<app-room-exit-dialog
+  [roomId]="currentRoom.id"
+  [playerCount]="playerCount()"
+  (keepSession)="keepSession()"
+  (newSession)="newSession()"
+  (closeRoom)="closeRoom()"
+  (stay)="stay()"
+/>
+}

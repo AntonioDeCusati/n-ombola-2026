@@ -1,0 +1,60 @@
+<div class="tree" [class.quiet]="quietNames()">
+  <svg class="tree-svg" viewBox="0 0 400 480" aria-hidden="true">
+    <defs>
+      <linearGradient id="pt-green" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2fae63" />
+        <stop offset="1" stop-color="#14532d" />
+      </linearGradient>
+      <radialGradient id="pt-halo">
+        <stop offset="0" stop-color="#e8a400" stop-opacity=".7" />
+        <stop offset="1" stop-color="#e8a400" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <ellipse cx="200" cy="466" rx="150" ry="10" fill="rgba(23,32,51,.15)" />
+    <rect x="180" y="410" width="40" height="54" rx="5" fill="#7a4a1d" />
+    <path d="M200 190 L40 420 Q200 444 360 420 Z" fill="url(#pt-green)" />
+    <path d="M200 100 L85 290 Q200 310 315 290 Z" fill="url(#pt-green)" />
+    <path d="M200 40 L120 175 Q200 192 280 175 Z" fill="url(#pt-green)" />
+
+    @for (d of garlands; track d) {
+      <path [attr.d]="d" stroke="#e8a400" stroke-opacity=".6" stroke-width="2" fill="none" />
+    }
+    @for (light of lights; track $index) {
+      <circle
+        class="light"
+        [attr.cx]="light.x"
+        [attr.cy]="light.y"
+        r="4"
+        [attr.fill]="light.color"
+        [style.animation-delay.s]="light.delay"
+      />
+    }
+
+    <circle class="halo" cx="200" cy="30" r="44" fill="url(#pt-halo)" />
+    <polygon [attr.points]="star" fill="#e8a400" />
+  </svg>
+
+  @for (b of baubles(); track b.player.id) {
+    <div
+      class="bauble"
+      [class.offline]="!b.player.connected"
+      [class.mine]="b.mine"
+      [style.left.%]="b.left"
+      [style.top.%]="b.top"
+      [title]="b.player.name"
+    >
+      <div class="swing">
+        <div class="hook"></div>
+        <div class="ball" [style.background-color]="b.color">
+          <span aria-hidden="true">{{ b.avatar }}</span>
+        </div>
+      </div>
+      <span class="name">{{ b.firstName }}</span>
+    </div>
+  }
+
+  @if (extra() > 0) {
+    <span class="more">+{{ extra() }}</span>
+  }
+</div>
