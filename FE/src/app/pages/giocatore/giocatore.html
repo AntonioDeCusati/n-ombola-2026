@@ -130,6 +130,11 @@
     <div class="waiting-message">
       Attendere la conferma o il rifiuto della vincita.
     </div>
+
+    <p>
+      Pari merito con qualcuno? Decidete tra voi: <strong>Dividiamo il premio 🤝</strong> oppure
+      <strong>Sfidiamoci con sasso carta forbice ⚔️</strong>
+    </p>
   </div>
 </div>
 
@@ -141,7 +146,9 @@
   <i class="win-beam" aria-hidden="true"></i>
   <span class="win-banner-tag">CONFERMATA DAL BANCO</span>
   <h2 #resultTitle class="win-banner-title">{{ result.winType | winType:'label' | uppercase }}!</h2>
-  <p class="win-banner-who">{{ avatarOf(result.playerId) }} {{ result.playerName }}</p>
+  @for (winner of result.winners; track winner.playerId) {
+  <p class="win-banner-who">{{ avatarOf(winner.playerId) }} {{ winner.playerName }}</p>
+  }
 
   <button type="button" class="finale-btn" (click)="winResult.set(null)">
     {{ result.winType === 'tombola' ? 'Continua' : 'Chiudi' }}
@@ -152,9 +159,11 @@
 
 <app-xmas-dialog icon="❌" [title]="(result.winType | winType:'label') + ' non confermata'" (dismissed)="winResult.set(null)">
   <p>
-    Il Banco ha controllato la cartella di
-    <strong>{{ avatarOf(result.playerId) }} {{ result.playerName }}</strong>
-    e la vincita non è valida. Si continua a giocare.
+    Il Banco non ha confermato la vincita di
+    @for (winner of result.winners; track winner.playerId; let last = $last) {
+    <strong>{{ avatarOf(winner.playerId) }} {{ winner.playerName }}</strong>{{ last ? '.' : ' e ' }}
+    }
+    Si continua a giocare.
   </p>
 
   <div dialog-actions>
@@ -173,6 +182,29 @@
     </button>
   </div>
 </app-christmas-finale>
+}
+
+@if (sharedWin(); as claim) {
+<app-xmas-dialog
+  icon="🤝"
+  [title]="'Pari merito: ' + (claim.type | winType:'label') + '!'"
+  (dismissed)="dismissSharedWin()"
+>
+  <p>
+    <strong>{{ avatarOf(claim.playerId) }} {{ claim.playerName }}</strong> ha chiamato una
+    combinazione che hai anche tu. Tocca «Ci sono anch'io», poi scegliete tra voi:
+  </p>
+  <p><strong>Dividiamo il premio 🤝</strong></p>
+  <p>oppure</p>
+  <p><strong>Sfidiamoci con sasso carta forbice ⚔️</strong></p>
+
+  <div dialog-actions>
+    <button type="button" class="notice-btn" (click)="joinSharedWin(claim.type)">
+      🙋 Ci sono anch'io
+    </button>
+    <button type="button" class="dismiss-btn" (click)="dismissSharedWin()">Non ora</button>
+  </div>
+</app-xmas-dialog>
 }
 
 @if (claimError(); as message) {

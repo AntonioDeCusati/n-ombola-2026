@@ -498,6 +498,9 @@ app-number-bauble {
 
   width: 600px;
   max-width: 90vw;
+  // Con più cartelle da verificare il contenuto può superare lo schermo.
+  max-height: 94vh;
+  overflow-y: auto;
 
   padding: 40px;
 
@@ -610,6 +613,34 @@ app-number-bauble {
   margin-bottom: 28px;
 }
 
+.claimant {
+  margin-bottom: 20px;
+
+  &.excluded app-mini-cartella {
+    display: block;
+    opacity: .4;
+  }
+}
+
+.claimant-toggle {
+  margin-bottom: 8px;
+  padding: 8px 16px;
+
+  border: 1px solid var(--xmas-magenta);
+  border-radius: 999px;
+
+  font-weight: 700;
+  color: var(--xmas-magenta);
+
+  background: var(--xmas-white);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--xmas-gold);
+    outline-offset: 2px;
+  }
+}
+
 .claim-actions {
   display: flex;
   gap: 16px;
@@ -632,6 +663,11 @@ app-number-bauble {
   cursor: pointer;
 }
 
+
+.confirm-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
 
 .confirm-btn {
 

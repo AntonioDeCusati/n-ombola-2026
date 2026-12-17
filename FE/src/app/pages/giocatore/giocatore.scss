@@ -589,6 +589,20 @@ app-number-bauble {
   cursor: pointer;
 }
 
+.dismiss-btn {
+  margin-top: 10px;
+  padding: 8px 16px;
+
+  border: 0;
+
+  font-weight: 600;
+  color: var(--xmas-ink-soft);
+  text-decoration: underline;
+
+  background: transparent;
+  cursor: pointer;
+}
+
 // Sul cielo notturno della schermata finale e del banner di vincita.
 .finale-btn {
   margin-top: 2vh;
@@ -609,6 +623,7 @@ app-number-bauble {
 }
 
 .notice-btn:focus-visible,
+.dismiss-btn:focus-visible,
 .finale-btn:focus-visible {
   outline: 3px solid var(--xmas-gold);
   outline-offset: 3px;

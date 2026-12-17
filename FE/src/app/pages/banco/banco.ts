@@ -86,7 +86,10 @@ export class Banco implements OnInit {
   protected readonly drawing = signal(false);
   protected readonly landed = signal(false);
   /** Banner a tutto schermo della vincita appena confermata. */
-  protected readonly winBanner = signal<{ type: WinType; playerName: string; avatar: string } | null>(null);
+  protected readonly winBanner = signal<{
+    type: WinType;
+    winners: { id: string; name: string; avatar: string }[];
+  } | null>(null);
 
   // Estrazione automatica
   protected readonly autoExtraction = signal(false);
@@ -116,6 +119,18 @@ export class Banco implements OnInit {
 
   protected readonly pendingWinClaim = computed(
     () => this.room()?.pendingWinClaim ?? null,
+  );
+
+  /** Chi ha chiamato la vincita in attesa: più di uno in caso di pari merito. */
+  protected readonly claimants = computed(() => this.pendingWinClaim()?.claimants ?? []);
+
+  /** Chi il Banco esclude dal premio, ad esempio perché ha perso la sfida. */
+  private readonly excludedIds = signal<string[]>([]);
+
+  protected readonly winnerIds = computed(() =>
+    this.claimants()
+      .map((claimant) => claimant.playerId)
+      .filter((id) => !this.excludedIds().includes(id)),
   );
 
   ngOnInit(): void {
@@ -348,23 +363,34 @@ export class Banco implements OnInit {
     }
   }
 
+  protected toggleWinner(playerId: string): void {
+    this.excludedIds.update((ids) =>
+      ids.includes(playerId) ? ids.filter((id) => id !== playerId) : [...ids, playerId],
+    );
+  }
+
   protected confirmWin(): void {
     const roomId = this.room()?.id;
 
-    if (!roomId) {
+    if (!roomId || this.winnerIds().length === 0) {
       return;
     }
 
-    from(this.socket.confirmWin(roomId)).subscribe((response) => {
+    from(this.socket.confirmWin(roomId, this.winnerIds())).subscribe((response) => {
       if (response.success && response.room) {
         this.room.set(response.room);
       }
 
-      if (response.success && response.claim) {
+      if (response.success && response.claim && response.winners) {
+        this.excludedIds.set([]);
+
         // Il Banco va sul proiettore: effetto sempre pieno.
         this.celebration.celebrate(response.claim.type, true);
         this.sound.win(response.claim.type);
-        this.showWinBanner(response.claim.type, response.claim.playerName, response.claim.playerId);
+        this.showWinBanner(
+          response.claim.type,
+          response.winners.map((win) => ({ id: win.playerId, name: win.playerName })),
+        );
 
         if (response.claim.type === 'tombola') {
           this.finaleTimer = setTimeout(() => this.finaleOpen.set(true), FINALE_DELAY_MS);
@@ -374,9 +400,12 @@ export class Banco implements OnInit {
   }
 
   /** Vincitore a tutto schermo, con il titolo che esplode lettera per lettera. */
-  private showWinBanner(type: WinType, playerName: string, playerId: string): void {
+  private showWinBanner(type: WinType, winners: { id: string; name: string }[]): void {
     clearTimeout(this.winBannerTimer);
-    this.winBanner.set({ type, playerName, avatar: this.avatarOf(playerId) });
+    this.winBanner.set({
+      type,
+      winners: winners.map((winner) => ({ ...winner, avatar: this.avatarOf(winner.id) })),
+    });
 
     // Dopo che Angular ha disegnato il banner.
     setTimeout(() => void this.drawFx.explodeTitle(this.winTitle()?.nativeElement ?? null));
@@ -392,6 +421,7 @@ export class Banco implements OnInit {
 
     from(this.socket.rejectWin(roomId)).subscribe((response) => {
       if (response.success && response.room) {
+        this.excludedIds.set([]);
         this.room.set(response.room);
       }
     });

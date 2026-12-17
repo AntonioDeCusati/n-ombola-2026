@@ -23,7 +23,17 @@ export interface WinClaim {
   row: number | null;
   claimedAt: number;
   confirmedAt?: number;
-  /** Cartella del giocatore: presente solo mentre la vincita è in attesa di verifica. */
+  /** Cartella di chi ha chiamato per primo: presente solo mentre la vincita è in verifica. */
+  cartella?: Cartella | null;
+  /** Chi ha chiamato la stessa vincita: presente solo mentre è in attesa di verifica. */
+  claimants?: WinClaimant[];
+}
+
+export interface WinClaimant {
+  playerId: string;
+  playerName: string;
+  row: number | null;
+  claimedAt: number;
   cartella?: Cartella | null;
 }
 
@@ -50,6 +60,7 @@ export interface SocketResponse<T = unknown> {
   cartella?: Cartella;
   playerId?: string;
   claim?: WinClaim;
+  winners?: WinClaim[];
   number?: number;
   extractedNumbers?: number[];
   totalExtracted?: number;

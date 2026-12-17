@@ -8,7 +8,7 @@ import { SoundService } from '../../services/sound.service';
 import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { LightGarland } from '../../components/light-garland/light-garland';
 import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
-import { Room, WinType } from '../../models/tombola.models';
+import { Room, WinClaim, WinType } from '../../models/tombola.models';
 import {
   FINALE_DELAY_MS,
   WIN_TYPES,
@@ -82,13 +82,23 @@ export class Giocatore implements OnInit {
   protected readonly pendingWin = signal<WinType | null>(null);
   protected readonly winResult = signal<{
     success: boolean;
-    message: string;
-    playerId: string;
-    playerName: string;
     winType: WinType;
+    winners: { playerId: string; playerName: string }[];
   } | null>(null);
 
   protected readonly winTypes = WIN_TYPES;
+
+  /** Vincita in verifica chiamata da altri, a cui non ci si è aggiunti. */
+  private readonly rivalClaim = signal<WinClaim | null>(null);
+
+  /**
+   * La vincita di un altro che c'è anche sulla propria cartella. Ci si può
+   * aggiungere; se dividere o sfidarsi lo si decide a voce.
+   */
+  protected readonly sharedWin = computed(() => {
+    const claim = this.rivalClaim();
+    return claim && this.hasWin(claim.type) ? claim : null;
+  });
 
   /** Perché l'ultima richiesta di vincita non è andata a buon fine. */
   protected readonly claimError = signal<string | null>(null);
@@ -184,7 +194,7 @@ export class Giocatore implements OnInit {
 
     // Se la richiesta viene accettata, l'attesa resta aperta fino alla decisione
     // del Banco; altrimenti si chiude subito e si spiega perché.
-    from(this.socket.claimWin(roomId, playerId, winType)).subscribe({
+    from(this.socket.claimWin(roomId, playerId, winType, this.cartella()!)).subscribe({
       next: (response) => {
         if (!response.success) {
           this.failClaim(response.message ?? 'La richiesta non è stata accettata.');
@@ -194,9 +204,28 @@ export class Giocatore implements OnInit {
     });
   }
 
+  protected joinSharedWin(type: WinType): void {
+    // Da scollegati l'avviso resta, per riprovare.
+    if (this.socket.isConnected()) {
+      this.rivalClaim.set(null);
+    }
+
+    this.claimWin(type);
+  }
+
+  protected dismissSharedWin(): void {
+    this.rivalClaim.set(null);
+  }
+
+  /** Se si è tra chi ha chiamato la vincita in verifica. */
+  private isClaimant(claim: WinClaim | null | undefined): boolean {
+    const playerId = this.session.playerId();
+    return !!claim?.claimants?.some((claimant) => claimant.playerId === playerId);
+  }
+
   private failClaim(message: string): void {
     // L'attesa può essersi già risolta, ad esempio al rientro dopo una disconnessione.
-    const claimOnServer = this.room()?.pendingWinClaim?.playerId === this.session.playerId();
+    const claimOnServer = this.isClaimant(this.room()?.pendingWinClaim);
 
     if (!this.pendingWin() || claimOnServer) {
       return;
@@ -259,8 +288,13 @@ export class Giocatore implements OnInit {
 
   /** Allinea l'attesa del reclamo alla stanza: il Banco può aver deciso mentre si era scollegati. */
   private syncPendingClaim(room: Room, playerId: string, waitingFor: WinType | null): void {
-    if (room.pendingWinClaim?.playerId === playerId) {
-      this.pendingWin.set(room.pendingWinClaim.type);
+    const pending = room.pendingWinClaim;
+
+    const called = this.isClaimant(pending);
+    this.rivalClaim.set(called ? null : pending);
+
+    if (pending && called) {
+      this.pendingWin.set(pending.type);
       return;
     }
 
@@ -268,23 +302,15 @@ export class Giocatore implements OnInit {
       return;
     }
 
-    const confirmed = room.claimedWins.find(
-      (claim) => claim.type === waitingFor && claim.playerId === playerId,
-    );
+    const winners = room.claimedWins.filter((claim) => claim.type === waitingFor);
 
-    if (!confirmed) {
+    if (!winners.some((winner) => winner.playerId === playerId)) {
       this.failClaim('Mentre eri disconnesso la richiesta non è stata confermata.');
       return;
     }
 
     this.pendingWin.set(null);
-    this.winResult.set({
-      success: true,
-      message: 'Vincita confermata dal Banco',
-      playerId,
-      playerName: confirmed.playerName,
-      winType: waitingFor,
-    });
+    this.winResult.set({ success: true, winType: waitingFor, winners });
   }
 
   protected isMarked(value: number | null): boolean {
@@ -374,10 +400,10 @@ export class Giocatore implements OnInit {
   }
 
   protected canClaim(winType: WinType): boolean {
-    if (this.isWinAlreadyClaimed(winType)) {
-      return false;
-    }
+    return !this.isWinAlreadyClaimed(winType) && this.hasWin(winType);
+  }
 
+  private hasWin(winType: WinType): boolean {
     switch (winType) {
       case 'ambo':
         return this.hasAmbo();
@@ -417,31 +443,35 @@ export class Giocatore implements OnInit {
     this.socket
       .onWinClaimed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.sound.claim());
+      .subscribe(({ claim }) => {
+        this.sound.claim();
+
+        if (this.isClaimant(claim)) {
+          this.rivalClaim.set(null);
+        } else if (claim.claimants?.length === 1) {
+          // Solo alla prima chiamata: le aggiunte non riaprono un avviso già chiuso.
+          this.rivalClaim.set(claim);
+        }
+      });
   }
 
   private listenWinConfirmed(): void {
     this.socket
       .onWinConfirmed()
       .pipe(
-        tap(({ room , claim }) => {
+        tap(({ room, claim, winners }) => {
           this.pendingWin.set(null);
+          this.rivalClaim.set(null);
 
           this.session.updateRoom(room);
 
           this.celebration.celebrate(
             claim.type,
-            claim.playerId === this.session.playerId(),
+            winners.some((winner) => winner.playerId === this.session.playerId()),
           );
           this.sound.win(claim.type);
 
-          this.winResult.set({
-            success: true,
-            message: 'Vincita confermata dal Banco',
-            playerId: claim.playerId,
-            playerName: claim.playerName,
-            winType: claim.type,
-          });
+          this.winResult.set({ success: true, winType: claim.type, winners });
 
           // Titolo della vincita che esplode lettera per lettera, dopo il rendering della modale.
           setTimeout(() => void this.drawFx.explodeTitle(this.resultTitle()?.nativeElement ?? null));
@@ -467,15 +497,14 @@ export class Giocatore implements OnInit {
       .pipe(
         tap(({ room, rejected  }) => {
           this.pendingWin.set(null);
+          this.rivalClaim.set(null);
 
           this.session.updateRoom(room);
 
           this.winResult.set({
             success: false,
-            message: 'Vincita rifiutata dal Banco',
-            playerId: rejected.playerId,
-            playerName: rejected.playerName,
             winType: rejected.type,
+            winners: rejected.claimants ?? [rejected],
           });
         }),
       )

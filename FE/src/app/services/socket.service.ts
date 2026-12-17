@@ -13,6 +13,22 @@ import {
   WinClaimedEvent,
   WinType,
 } from '../models/tombola.models';
+import {
+  TieMessage,
+  claimantsOf,
+  decodeTie,
+  encodeTie,
+  readRoom,
+  tieMessages,
+  winningRow,
+} from '../utils/tie';
+
+const PENDING_MESSAGE = "Un'altra vincita è in attesa di verifica";
+
+/** Ogni stanza ricevuta passa da `readRoom` prima di arrivare all'app. */
+function withReadRoom<T extends { room?: Room }>(data: T): T {
+  return data?.room ? { ...data, room: readRoom(data.room) } : data;
+}
 
 @Injectable({ providedIn: 'root' })
 export class SocketService implements OnDestroy {
@@ -23,7 +39,7 @@ export class SocketService implements OnDestroy {
   private readonly gameStarted$ = new Subject<{ room: Room }>();
   private readonly gameFinished$ = new Subject<{ room: Room }>();
   private readonly winClaimed$ = new Subject<WinClaimedEvent>();
-  private readonly winConfirmed$ = new Subject<{ claim: WinClaim; room: Room }>();
+  private readonly winConfirmed$ = new Subject<{ claim: WinClaim; winners: WinClaim[]; room: Room }>();
   private readonly winRejected$ = new Subject<{ rejected: WinClaim; room: Room }>();
   private readonly playerJoined$ = new Subject<PlayerJoinedEvent>();
   private readonly playerLeft$ = new Subject<{ playerId: string; room: Room }>();
@@ -104,7 +120,7 @@ export class SocketService implements OnDestroy {
     return this.winClaimed$.asObservable();
   }
 
-  onWinConfirmed(): Observable<{ claim: WinClaim; room: Room }> {
+  onWinConfirmed(): Observable<{ claim: WinClaim; winners: WinClaim[]; room: Room }> {
     return this.winConfirmed$.asObservable();
   }
 
@@ -156,12 +172,47 @@ export class SocketService implements OnDestroy {
     return this.emitWithAck('bank:extract-number', { roomId });
   }
 
-  claimWin(roomId: string, playerId: string, winType: WinType): Promise<SocketResponse> {
-    return this.emitWithAck('player:claim-win', { roomId, playerId, winType });
+  /** Se la stessa vincita è già in verifica, ci si aggiunge come pari merito. */
+  async claimWin(
+    roomId: string,
+    playerId: string,
+    winType: WinType,
+    cartella: Cartella,
+  ): Promise<SocketResponse> {
+    const response = await this.emitWithAck('player:claim-win', { roomId, playerId, winType });
+
+    return response.error === 'PENDING_WIN'
+      ? this.joinClaim(roomId, playerId, winType, cartella)
+      : response;
   }
 
-  confirmWin(roomId: string): Promise<SocketResponse> {
-    return this.emitWithAck('bank:confirm-win', { roomId });
+  /** Il server registra solo chi ha chiamato per primo: `winnerIds` è la scelta del Banco. */
+  async confirmWin(roomId: string, winnerIds: string[]): Promise<SocketResponse> {
+    const claim = (await this.getRoomState(roomId)).room?.pendingWinClaim;
+    const winners = claim?.claimants?.filter((c) => winnerIds.includes(c.playerId)) ?? [];
+
+    // Se i vincitori non sono solo il primo, va detto a tutti prima della conferma:
+    // a tombola assegnata il server non fa più entrare nessuno.
+    if (claim && winners.length && (winners.length > 1 || winners[0].playerId !== claim.playerId)) {
+      const sent = await this.sendTie(roomId, {
+        kind: 'winners',
+        type: claim.type,
+        claimedAt: claim.claimedAt,
+        winners: winners.map(({ playerId, playerName, row }) => ({ playerId, playerName, row })),
+      });
+
+      if (!sent) {
+        return { success: false, error: 'TIE_NOT_SENT' };
+      }
+    }
+
+    const response = await this.emitWithAck('bank:confirm-win', { roomId });
+    const type = response.claim?.type;
+    const confirmed = response.room?.claimedWins.filter((win) => win.type === type) ?? [];
+
+    return confirmed.length
+      ? { ...response, claim: confirmed[0], winners: confirmed }
+      : response;
   }
 
   rejectWin(roomId: string): Promise<SocketResponse> {
@@ -173,23 +224,119 @@ export class SocketService implements OnDestroy {
   }
 
   private registerEventForwarders(): void {
-    const forward = <T>(event: string, subject: Subject<T>) => {
+    const on = <T>(event: string, handler: (data: T) => void) => {
       this.socket?.on(event, (data: T) => {
-        this.ngZone.run(() => subject.next(data));
+        this.ngZone.run(() => handler(data));
       });
     };
+
+    const forward = <T>(event: string, subject: Subject<T>) => {
+      on<T>(event, (data) => subject.next(withReadRoom(data as T & { room?: Room })));
+    };
+
+    on<WinClaimedEvent>('game:win-claimed', (data) => {
+      const room = readRoom(data.room);
+      this.winClaimed$.next({ room, claim: room.pendingWinClaim ?? data.claim });
+    });
+
+    on<{ claim: WinClaim; room: Room }>('game:win-confirmed', (data) => {
+      const room = readRoom(data.room);
+      const winners = room.claimedWins.filter((win) => win.type === data.claim.type);
+      this.winConfirmed$.next({ room, winners, claim: winners[0] ?? data.claim });
+    });
+
+    on<{ rejected: WinClaim; room: Room }>('game:win-rejected', (data) => {
+      const claimants = claimantsOf(data.rejected, tieMessages(data.room));
+      this.winRejected$.next({
+        room: readRoom(data.room),
+        rejected: { ...data.rejected, claimants },
+      });
+    });
+
+    on<PlayerJoinedEvent>('room:player-joined', (data) => {
+      const message = decodeTie(data.player.name);
+      const room = readRoom(data.room);
+
+      if (!message) {
+        this.playerJoined$.next({ ...data, room });
+      } else if (message.kind === 'join' && room.pendingWinClaim) {
+        // Per l'app è la stessa vincita chiamata, con un pretendente in più.
+        this.winClaimed$.next({ room, claim: room.pendingWinClaim });
+      }
+    });
+
+    on<PlayerConnectionChangedEvent>('room:player-connection-changed', (data) => {
+      const room = readRoom(data.room);
+
+      if (room.players.some((player) => player.id === data.playerId)) {
+        this.playerConnectionChanged$.next({ ...data, room });
+      }
+    });
 
     forward('game:number-extracted', this.numberExtracted$);
     forward('game:started', this.gameStarted$);
     forward('game:finished', this.gameFinished$);
-    forward('game:win-claimed', this.winClaimed$);
-    forward('game:win-confirmed', this.winConfirmed$);
-    forward('game:win-rejected', this.winRejected$);
-    forward('room:player-joined', this.playerJoined$);
     forward('room:player-left', this.playerLeft$);
-    forward('room:player-connection-changed', this.playerConnectionChanged$);
     forward('bank:disconnected', this.bankDisconnected$);
     forward('room:closed', this.roomClosed$);
+  }
+
+  private async joinClaim(
+    roomId: string,
+    playerId: string,
+    type: WinType,
+    cartella: Cartella,
+  ): Promise<SocketResponse> {
+    const room = (await this.getRoomState(roomId)).room;
+    const claim = room?.pendingWinClaim;
+    const player = room?.players.find((p) => p.id === playerId);
+
+    if (!room || !player || claim?.type !== type) {
+      return { success: false, message: PENDING_MESSAGE };
+    }
+
+    if (claim.claimants?.some((c) => c.playerId === playerId)) {
+      return { success: true };
+    }
+
+    const sent = await this.sendTie(roomId, {
+      kind: 'join',
+      type,
+      claimedAt: claim.claimedAt,
+      claimant: {
+        playerId,
+        playerName: player.name,
+        row: winningRow(cartella, room.extractedNumbers, type),
+        claimedAt: Date.now(),
+        cartella,
+      },
+    });
+
+    return sent ? { success: true } : { success: false, message: PENDING_MESSAGE };
+  }
+
+  /**
+   * Manda un messaggio di pari merito alla stanza (vedi utils/tie). Serve una
+   * connessione a parte: entrare con quella principale ne cambierebbe il ruolo.
+   */
+  private sendTie(roomId: string, message: TieMessage): Promise<boolean> {
+    const carrier = io(environment.wsUrl, {
+      transports: ['polling', 'websocket'],
+      tryAllTransports: true,
+      forceNew: true,
+      reconnection: false,
+    });
+
+    return new Promise((resolve) => {
+      carrier.timeout(10000).emit(
+        'player:join-room',
+        { roomId, playerName: encodeTie(message) },
+        (error: Error | null, response?: SocketResponse) => {
+          carrier.disconnect();
+          this.ngZone.run(() => resolve(!error && !!response?.success));
+        },
+      );
+    });
   }
 
   private emitWithAck<T = SocketResponse>(event: string, payload?: unknown): Promise<T> {
@@ -203,7 +350,7 @@ export class SocketService implements OnDestroy {
 
       const onResponse = (response: T) => {
         clearTimeout(timeout);
-        this.ngZone.run(() => resolve(response));
+        this.ngZone.run(() => resolve(withReadRoom(response as T & { room?: Room })));
       };
 
       if (payload === undefined) {
