@@ -117,7 +117,8 @@ export class DrawFxService {
 
   /** "3, 2, 1… Si parte!" a tutto schermo. `onTick` a ogni numero (per il suono). */
   async countdown(onTick?: () => void): Promise<void> {
-    const gsap = this.reducedMotion ? null : await this.gsap();
+    // A schermo spento il browser ferma i fotogrammi: il conto non finirebbe.
+    const gsap = this.reducedMotion || this.document.hidden ? null : await this.gsap();
 
     if (!gsap) {
       return;

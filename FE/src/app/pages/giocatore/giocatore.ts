@@ -460,7 +460,15 @@ export class Giocatore implements OnInit {
     this.socket
       .onGameStarted()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ room }) => this.session.updateRoom(room));
+      .subscribe(async ({ room }) => {
+        // Lo stesso "3, 2, 1… Si parte!" del proiettore, poi la cartella.
+        await this.drawFx.countdown();
+
+        // Un rientro in stanza può aver già aggiornato tutto nel frattempo.
+        if (this.inWaitingRoom()) {
+          this.session.updateRoom({ ...room, extractedNumbers: this.extractedNumbers() });
+        }
+      });
   }
 
   private listenNumberExtracted(): void {
