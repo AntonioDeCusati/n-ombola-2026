@@ -13,6 +13,9 @@ const EVEN = { color: '#1f8a4c', deep: '#17603a' };
 
 const FLAKES = 90;
 
+/** Velocità del vortice mentre si mescola, in radianti a ogni passo della fisica. */
+const SWIRL = 0.085;
+
 interface Flake {
   x: number;
   y: number;
@@ -64,7 +67,8 @@ export class SnowGlobe {
     this.cx = this.w / 2;
     this.R = this.w * 0.44;
     this.cy = this.R + this.w * 0.03;
-    this.r = this.R * 0.085;
+    // Abbastanza piccole da lasciare spazio per girare anche quando sono 90.
+    this.r = this.R * 0.074;
 
     this.engine = M.Engine.create();
 
@@ -185,21 +189,28 @@ export class SnowGlobe {
     this.raf = requestAnimationFrame(this.frame);
   };
 
-  /** Getti d'aria dal basso mentre l'urna gira, e la neve che cade o turbina. */
+  /** Palline e neve girano in vortice mentre l'urna si mescola, poi ricadono. */
   private step(): void {
     const { Body, Vector, Engine } = this.M;
 
     if (this.spinning) {
+      const jitter = this.R * 0.03;
+
       for (const b of this.balls) {
-        if (b.position.y > this.cy - this.R * 0.2) {
-          Body.applyForce(b, b.position, {
-            x: (Math.random() - 0.5) * b.mass * 0.004,
-            y: -Math.random() * b.mass * 0.0055,
-          });
-        }
-        if (Vector.magnitude(b.velocity) > 18) {
-          Body.setVelocity(b, Vector.mult(Vector.normalise(b.velocity), 18));
-        }
+        // Si tira la velocità verso il vortice; il caso le rimescola tra loro.
+        const swirled = {
+          x: b.velocity.x * 0.84 - (b.position.y - this.cy) * SWIRL * 0.16,
+          y: b.velocity.y * 0.84 + (b.position.x - this.cx) * SWIRL * 0.16,
+        };
+        const next = Vector.add(swirled, {
+          x: (Math.random() - 0.5) * jitter,
+          y: (Math.random() - 0.5) * jitter,
+        });
+        const speed = Vector.magnitude(next);
+
+        // Oltre questa velocità una pallina può attraversare il vetro.
+        Body.setVelocity(b, speed > 18 ? Vector.mult(next, 18 / speed) : next);
+        Body.setAngularVelocity(b, SWIRL * 1.6);
       }
     }
 
