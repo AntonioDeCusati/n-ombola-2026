@@ -165,6 +165,13 @@ app-snowfall {
   white-space: nowrap;
 }
 
+.winners {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 14px;
+}
+
 .winner {
   font-family: var(--xmas-font-display);
   font-size: 1.05rem;

@@ -351,6 +351,24 @@ h4,
   animation: win-banner-in 0.6s ease-out 0.6s backwards;
 }
 
+.win-banner-winners {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1vh 4vw;
+
+  width: 100%;
+  max-width: 1200px;
+  // Oltre questa altezza scorrono i nomi: il titolo resta sempre in vista.
+  max-height: 45vh;
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+.win-banner-winners.many .win-banner-who {
+  font-size: clamp(1.1rem, min(4.5vh, 5vw), 2.6rem);
+}
+
 // Fascio di luce che attraversa lo schermo una volta.
 .win-beam {
   position: absolute;

@@ -136,55 +136,61 @@
 @if (pendingWinClaim(); as claim) {
 
 <div class="modal-overlay">
-  <div class="claim-modal">
-    <div class="claim-icon"><span class="xmas-bell">🔔</span></div>
+  <div
+    class="claim-modal"
+    [class.tie]="claimants().length > 1"
+    [style.--columns]="claimants().length"
+  >
+    <div class="claim-body">
+      <div class="claim-icon"><span class="xmas-bell">🔔</span></div>
 
-    <div class="claim-badge">VERIFICA VINCITA</div>
+      <div class="claim-badge">VERIFICA VINCITA</div>
 
-    <h2>{{ claim.type | winType | uppercase }}</h2>
+      <h2>{{ claim.type | winType | uppercase }}</h2>
 
-    @if (claimants().length > 1) {
-    <p class="claim-player">
-      Pari merito: tocca un nome per toglierlo dai vincitori, ad esempio dopo la sfida.
-    </p>
-    }
+      @if (claimants().length > 1) {
+      <p class="claim-player">
+        Pari merito: tocca un nome per toglierlo dai vincitori, ad esempio dopo la sfida.
+      </p>
+      }
 
-    <div class="claimants">
-      @for (claimant of claimants(); track claimant.playerId) {
-      <div class="claimant" [class.excluded]="!winnerIds().includes(claimant.playerId)">
-        @if (claimants().length > 1) {
-        <button
-          type="button"
-          class="claimant-toggle"
-          [attr.aria-pressed]="winnerIds().includes(claimant.playerId)"
-          (click)="toggleWinner(claimant.playerId)"
-        >
-          {{ winnerIds().includes(claimant.playerId) ? '✅' : '✖️' }}
-          {{ avatarOf(claimant.playerId) }} {{ claimant.playerName }}
-        </button>
-        } @else {
-        <p class="claim-player">
-          Giocatore
-          <span class="player-name">
+      <div class="claimants">
+        @for (claimant of claimants(); track claimant.playerId) {
+        <div class="claimant" [class.excluded]="!winnerIds().includes(claimant.playerId)">
+          @if (claimants().length > 1) {
+          <button
+            type="button"
+            class="claimant-toggle"
+            [attr.aria-pressed]="winnerIds().includes(claimant.playerId)"
+            (click)="toggleWinner(claimant.playerId)"
+          >
+            {{ winnerIds().includes(claimant.playerId) ? '✅' : '✖️' }}
             {{ avatarOf(claimant.playerId) }} {{ claimant.playerName }}
-          </span>
-        </p>
-        }
+          </button>
+          } @else {
+          <p class="claim-player">
+            Giocatore
+            <span class="player-name">
+              {{ avatarOf(claimant.playerId) }} {{ claimant.playerName }}
+            </span>
+          </p>
+          }
 
-        @if (claimant.cartella; as card) {
-        <app-mini-cartella
-          [cartella]="card"
-          [extracted]="extractedNumbers()"
-          [winRow]="claimant.row"
-        />
+          @if (claimant.cartella; as card) {
+          <app-mini-cartella
+            [cartella]="card"
+            [extracted]="extractedNumbers()"
+            [winRow]="claimant.row"
+          />
+          }
+        </div>
         }
       </div>
-      }
-    </div>
 
-    <div class="claim-alert">
-      L'estrazione è stata temporaneamente sospesa. Verificare la cartella prima
-      di procedere.
+      <div class="claim-alert">
+        L'estrazione è stata temporaneamente sospesa. Verificare la cartella prima
+        di procedere.
+      </div>
     </div>
 
     <div class="claim-actions">
@@ -204,9 +210,11 @@
   <i class="win-beam" aria-hidden="true"></i>
   <span class="win-banner-tag">CONFERMATA DAL BANCO</span>
   <h2 #winTitle class="win-banner-title">{{ win.type | winType:'label' | uppercase }}!</h2>
-  @for (winner of win.winners; track winner.id) {
-  <p class="win-banner-who">{{ winner.avatar }} {{ winner.name }}</p>
-  }
+  <div class="win-banner-winners" [class.many]="win.winners.length > 3">
+    @for (winner of win.winners; track winner.id) {
+    <p class="win-banner-who">{{ winner.avatar }} {{ winner.name }}</p>
+    }
+  </div>
 </div>
 }
 

@@ -20,10 +20,14 @@
       <h2>Albo d'oro</h2>
 
       <ul>
-        @for (win of wins(); track $index) {
+        @for (prize of prizes(); track prize.type) {
         <li>
-          <span class="prize">{{ win.type | winType }}</span>
-          <span class="winner">{{ win.avatar }} {{ win.playerName }}</span>
+          <span class="prize">{{ prize.type | winType }}</span>
+          <span class="winners">
+            @for (win of prize.winners; track $index) {
+            <span class="winner">{{ win.avatar }} {{ win.playerName }}</span>
+            }
+          </span>
         </li>
         }
       </ul>
