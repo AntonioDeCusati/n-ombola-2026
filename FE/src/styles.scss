@@ -214,8 +214,8 @@ h4,
   pointer-events: none;
 
   canvas {
-    width: min(70vh, 84vw);
-    height: min(82.6vh, 99.12vw);
+    width: min(60vh, 84vw);
+    height: min(82.8vh, 115.92vw);
     display: block;
   }
 }
@@ -271,6 +271,30 @@ h4,
     height: 13%;
     border-radius: 12% 12% 6% 6%;
     background: var(--xmas-gold);
+  }
+}
+
+// Stellina della scia e dell'atterraggio della pallina estratta.
+.fx-spark {
+  position: fixed;
+  // Sotto la pallina in volo: la scia non ne copre il numero.
+  z-index: 99990;
+
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+
+  background: var(--xmas-gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  pointer-events: none;
+
+  animation: fx-spark 0.65s ease-out forwards;
+}
+
+@keyframes fx-spark {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0) rotate(120deg);
+    opacity: 0;
   }
 }
 
