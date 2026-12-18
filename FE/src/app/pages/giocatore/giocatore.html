@@ -160,10 +160,6 @@
     <p class="win-banner-who">{{ avatarOf(winner.playerId) }} {{ winner.playerName }}</p>
     }
   </div>
-
-  <button type="button" class="finale-btn" (click)="winResult.set(null)">
-    {{ result.winType === 'tombola' ? 'Continua' : 'Chiudi' }}
-  </button>
 </div>
 
 } @else {

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { DRAW_FX_MS, DrawFxService } from '../../services/draw-fx.service';
 import { EMPTY, catchError, delay, filter, from, map, merge, switchMap, take, tap } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
@@ -12,6 +12,7 @@ import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
 import { Room, WinClaim, WinType } from '../../models/tombola.models';
 import {
   FINALE_DELAY_MS,
+  WIN_BANNER_MS,
   WIN_TYPES,
   avatarOfPlayer,
   finaleWins,
@@ -74,12 +75,25 @@ export class Giocatore implements OnInit {
   private readonly drawFx = inject(DrawFxService);
   private readonly resultTitle = viewChild<ElementRef<HTMLElement>>('resultTitle');
   protected readonly sound = inject(SoundService);
-  private finaleTimer?: ReturnType<typeof setTimeout>;
 
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    this.destroyRef.onDestroy(() => clearTimeout(this.finaleTimer));
+    // Come sul Banco, il banner di vincita si chiude da solo. Quello della tombola
+    // resta di più: dietro ci sono coriandoli e slitta, poi arrivano gli auguri.
+    effect((onCleanup) => {
+      const result = this.winResult();
+
+      if (!result?.success) {
+        return;
+      }
+
+      const timer = setTimeout(
+        () => this.winResult.set(null),
+        result.winType === 'tombola' ? FINALE_DELAY_MS : WIN_BANNER_MS,
+      );
+      onCleanup(() => clearTimeout(timer));
+    });
   }
 
   protected readonly room = this.session.room;
@@ -119,7 +133,7 @@ export class Giocatore implements OnInit {
 
   /**
    * Schermata di chiusura: compare a tombola assegnata, ma solo dopo che
-   * il giocatore ha chiuso la modale della vincita.
+   * si è chiuso il banner della vincita.
    */
   protected readonly showFinale = computed(
     () => this.room()?.status === 'finished' && !this.winResult(),
@@ -521,17 +535,6 @@ export class Giocatore implements OnInit {
 
           // Titolo della vincita che esplode lettera per lettera, dopo il rendering della modale.
           setTimeout(() => void this.drawFx.explodeTitle(this.resultTitle()?.nativeElement ?? null));
-
-          // Come sul Banco, dopo coriandoli e slitta gli auguri compaiono da soli:
-          // chiudere la modale con "Continua" salta l'attesa.
-          if (claim.type === 'tombola') {
-            clearTimeout(this.finaleTimer);
-            this.finaleTimer = setTimeout(() => {
-              if (this.winResult()?.winType === 'tombola') {
-                this.winResult.set(null);
-              }
-            }, FINALE_DELAY_MS);
-          }
         }),
         takeUntilDestroyed(this.destroyRef),
       )

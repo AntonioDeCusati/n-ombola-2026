@@ -14,7 +14,7 @@ import { NumberBauble } from '../../components/number-bauble/number-bauble';
 import { RoomExitDialog } from '../../components/room-exit-dialog/room-exit-dialog';
 import { MiniCartella } from '../../components/mini-cartella/mini-cartella';
 import { ChristmasFinale } from '../../components/christmas-finale/christmas-finale';
-import { FINALE_DELAY_MS, avatarOfPlayer, finaleWins } from '../../utils/xmas';
+import { FINALE_DELAY_MS, WIN_BANNER_MS, avatarOfPlayer, finaleWins } from '../../utils/xmas';
 import { WinTypePipe } from '../../utils/win-type.pipe';
 
 // Velocità dell'estrazione automatica. Il minimo (5s) lascia il tempo di vedere
@@ -409,7 +409,7 @@ export class Banco implements OnInit {
 
     // Dopo che Angular ha disegnato il banner.
     setTimeout(() => void this.drawFx.explodeTitle(this.winTitle()?.nativeElement ?? null));
-    this.winBannerTimer = setTimeout(() => this.winBanner.set(null), 4500);
+    this.winBannerTimer = setTimeout(() => this.winBanner.set(null), WIN_BANNER_MS);
   }
 
   protected rejectWin(): void {
