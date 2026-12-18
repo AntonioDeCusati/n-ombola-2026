@@ -1,6 +1,6 @@
 type MatterLib = typeof import('matter-js');
 
-/** La pallina estratta scende nel tubicino, si ferma, poi viene in primo piano. */
+/** La pallina estratta scende sullo scivolo, si ferma, poi si ingrandisce dov'è arrivata. */
 export const DROP_MS = 950;
 export const PAUSE_MS = 180;
 export const REVEAL_MS = 700;
@@ -14,6 +14,14 @@ const ODD = { color: '#ec008c', deep: '#b5006b' };
 const EVEN = { color: '#1f8a4c', deep: '#17603a' };
 
 const FLAKES = 90;
+
+/** Dove comincia lo scivolo: sul fianco destro, poco sopra il mucchio delle palline ferme. */
+const MOUTH_ANGLE = -0.16;
+
+interface Point {
+  x: number;
+  y: number;
+}
 
 /** Velocità del vortice mentre si mescola, in radianti a ogni passo della fisica. */
 const SWIRL = 0.072;
@@ -69,9 +77,11 @@ export class SnowGlobe {
   private readonly cy: number;
   private readonly R: number;
   private readonly r: number;
-  /** Raggio interno del tubicino sotto il globo, e altezza a cui finisce, sulla base. */
-  private readonly tube: number;
-  private readonly tubeEnd: number;
+  /** Misura di riferimento per spessori e particelle, proporzionata al globo. */
+  private readonly unit: number;
+  /** Dove la pallina imbocca lo scivolo e dove si ferma. */
+  private readonly mouth: Point;
+  private readonly cup: Point;
   private readonly sprites = new Map<number, HTMLCanvasElement>();
   private readonly flakes: Flake[];
   /** Il numero di questa estrazione, scritto sulla targhetta. */
@@ -97,10 +107,9 @@ export class SnowGlobe {
   /** Deformazione elastica della pallina estratta: positiva schiacciata, negativa allungata. */
   private jelly = 0;
   private jellySpeed = 0;
-  private lastY = 0;
   private sparks: Spark[] = [];
   /** Il numero estratto in primo piano; `q` va da 0 (nel mucchio) a 1. */
-  private reveal: { n: number; x: number; y: number; radius: number; q: number } | null = null;
+  private reveal: { n: number; x: number; y: number; radius: number; q: number; angle: number } | null = null;
 
   constructor(
     private readonly M: MatterLib,
@@ -114,19 +123,23 @@ export class SnowGlobe {
     canvas.height = this.h * this.dpr;
     this.ctx = canvas.getContext('2d')!;
 
-    this.cx = this.w / 2;
-    this.R = this.w * 0.44;
-    this.cy = this.R + this.w * 0.03;
+    // Il globo sta a sinistra; a destra c'è lo spazio per il numero estratto.
+    this.R = this.h * 0.38;
+    this.unit = this.R / 0.44;
+    this.cx = this.R + this.unit * 0.03;
+    this.cy = this.R + this.unit * 0.03;
     // Abbastanza piccole da lasciare spazio per girare anche quando sono 90.
     this.r = this.R * 0.074;
-    this.tube = this.r * 1.75;
-    // Tra il globo e la base resta lo spazio per il tubicino.
-    this.tubeEnd = this.cy + this.R + this.w * 0.2;
+    this.mouth = {
+      x: this.cx + Math.cos(MOUTH_ANGLE) * this.R,
+      y: this.cy + Math.sin(MOUTH_ANGLE) * this.R,
+    };
+    this.cup = { x: this.cx + this.R + (this.w - this.cx - this.R) * 0.58, y: this.h * 0.78 };
 
     this.engine = M.Engine.create();
 
     const segments = 36;
-    const thick = this.w * 0.08;
+    const thick = this.unit * 0.08;
     const walls = Array.from({ length: segments }, (_, i) => {
       const a = (i / segments) * Math.PI * 2;
       return M.Bodies.rectangle(
@@ -170,8 +183,8 @@ export class SnowGlobe {
       y: this.cy + (Math.random() - 0.5) * this.R * 2,
       px: this.cx,
       py: this.cy,
-      size: this.w * (0.002 + Math.random() * 0.005),
-      fall: this.w * (0.0006 + Math.random() * 0.0012),
+      size: this.unit * (0.002 + Math.random() * 0.005),
+      fall: this.unit * (0.0006 + Math.random() * 0.0012),
       phase: Math.random() * Math.PI * 2,
     }));
 
@@ -185,7 +198,7 @@ export class SnowGlobe {
   }
 
   /**
-   * La pallina `n` lascia il mucchio, scende nel tubicino e viene in primo piano;
+   * La pallina `n` lascia il mucchio, rotola giù per lo scivolo e si ingrandisce;
    * restituisce dove si trova a schermo.
    */
   async release(n: number): Promise<{ x: number; y: number; d: number }> {
@@ -197,48 +210,63 @@ export class SnowGlobe {
       this.balls = this.balls.filter((b) => b !== body);
     }
 
-    const ball = (this.reveal = { n, ...from, radius: this.r, q: 0 });
-    this.lastY = from.y;
+    const ball = (this.reveal = { n, ...from, radius: this.r, q: 0, angle: 0 });
     let landed = false;
     let burst = false;
-    const rest = this.tubeEnd - this.tube;
-    const inTube = this.r * 1.5;
-    // La pallina salta su dal mucchio e ricade nel tubicino, in un unico movimento.
-    const apex = Math.max(this.cy - this.R * 0.7, Math.min(from.y, this.cy + this.R * 0.8) - this.R * 0.25);
+    const onSlide = this.r * 1.6;
+
+    // Un saltello dal mucchio fino all'imbocco, poi rotola giù per lo scivolo.
+    // Giri interi, così in fondo il numero è di nuovo dritto.
+    const turns = Math.PI * 2 * 3;
 
     await this.animate(DROP_MS, (q) => {
-      const p = Math.min(1, q / 0.8);
-      const bounce = q > 0.8 ? Math.sin(((q - 0.8) / 0.2) * Math.PI) * this.r * 0.7 : 0;
+      if (q < 0.32) {
+        const k = smooth(q / 0.32);
+        ball.x = mix(from.x, this.mouth.x, k);
+        ball.y = mix(from.y, this.mouth.y, k) - Math.sin(k * Math.PI) * this.R * 0.14;
+        ball.radius = mix(this.r, onSlide, k);
+        return;
+      }
 
-      ball.x = mix(from.x, this.cx, smooth(p / 0.6));
-      ball.y = (1 - p) * (1 - p) * from.y + 2 * p * (1 - p) * apex + p * p * rest - bounce;
-      ball.radius = mix(this.r, inTube, smooth(p));
+      const p = (q - 0.32) / 0.68;
+      // In fondo risale di poco e torna, come una pallina che si ferma.
+      const settle = p > 0.82 ? Math.sin(((p - 0.82) / 0.18) * Math.PI) * 0.045 : 0;
+      const t = p < 0.82 ? smooth(Math.pow(p / 0.82, 1.25)) : 1 - settle;
+      const at = this.slidePoint(t);
 
-      // Toccato il fondo: si schiaccia, il globo lo sente e si alza un po' di neve.
-      if (!landed && q >= 0.8) {
+      ball.x = at.x;
+      ball.y = at.y;
+      ball.radius = onSlide;
+      ball.angle = turns * t;
+
+      // Arrivata in fondo: un piccolo colpo, il globo lo sente e si alza un po' di neve.
+      if (!landed && p >= 0.82) {
         landed = true;
-        this.jellySpeed += 0.11;
-        this.tiltSpeed += 0.006;
-        this.burst(this.cx, rest + inTube, 14, this.w * 0.007, '#ffffff');
+        this.jellySpeed += 0.07;
+        this.tiltSpeed += 0.005;
+        this.burst(this.cup.x, this.cup.y + onSlide, 14, this.unit * 0.007, '#ffffff');
       }
     });
+    ball.angle = 0;
 
     await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
 
+    // Cresce dov'è uscita, con il fondo che resta appoggiato al piattino.
     const target = this.R * 0.52;
+    const end = this.cup.y + onSlide - target;
     await this.animate(REVEAL_MS, (q) => {
       const ease = smooth(q);
       // Supera di poco la misura sul finale, poi si assesta.
       const overshoot = q > 0.6 ? Math.sin(((q - 0.6) / 0.4) * Math.PI) * target * 0.06 : 0;
 
-      ball.y = mix(rest, this.cy, ease);
-      ball.radius = mix(inTube, target, ease) + overshoot;
+      ball.y = mix(this.cup.y, end, ease);
+      ball.radius = mix(onSlide, target, ease) + overshoot;
       ball.q = ease;
 
       if (!burst && q >= 0.6) {
         burst = true;
         this.jellySpeed += 0.07;
-        this.burst(this.cx, this.cy, 56, this.w * 0.022, GOLD_LIGHT, target * 0.85);
+        this.burst(this.cup.x, end, 56, this.unit * 0.022, GOLD_LIGHT, target * 0.85);
       }
     });
     this.revealedAt = performance.now();
@@ -254,6 +282,20 @@ export class SnowGlobe {
     });
   }
 
+  /** Il percorso della pallina, da 0 (imbocco) a 1 (piattino): quasi piano, giù, e di nuovo piano. */
+  private slidePoint(t: number): Point {
+    const { mouth, cup } = this;
+    const middle = mouth.x + (cup.x - mouth.x) * 0.46;
+    const bend = [mouth, { x: middle, y: mouth.y + (cup.y - mouth.y) * 0.06 }, { x: middle, y: cup.y }, cup];
+    const u = 1 - t;
+    const weights = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+
+    return {
+      x: bend.reduce((sum, point, i) => sum + point.x * weights[i], 0),
+      y: bend.reduce((sum, point, i) => sum + point.y * weights[i], 0),
+    };
+  }
+
   /** Scintille che partono in tutte le direzioni, a distanza `from` da un punto. */
   private burst(x: number, y: number, count: number, speed: number, color: string, from = 0): void {
     for (let i = 0; i < count; i++) {
@@ -265,7 +307,7 @@ export class SnowGlobe {
         y: y + Math.sin(angle) * from,
         vx: Math.cos(angle) * push,
         vy: Math.sin(angle) * push,
-        size: this.w * (0.008 + Math.random() * 0.016),
+        size: this.unit * (0.008 + Math.random() * 0.016),
         life: 1,
         color: Math.random() < 0.3 ? '#ffffff' : color,
       });
@@ -278,20 +320,12 @@ export class SnowGlobe {
     this.tiltSpeed = (this.tiltSpeed + (sway - this.tilt) * 0.14) * 0.88;
     this.tilt += this.tiltSpeed;
 
-    // Cadendo la pallina si allunga, tanto più quanto va veloce.
-    let stretch = 0;
-    const out = this.reveal;
-    if (out) {
-      const fall = out.y - this.lastY;
-      this.lastY = out.y;
-      if (out.q === 0 && fall > 0) stretch = Math.min(0.18, fall / (this.r * 5));
-    }
-    this.jellySpeed = (this.jellySpeed - (stretch + this.jelly) * 0.2) * 0.8;
+    this.jellySpeed = (this.jellySpeed - this.jelly * 0.2) * 0.8;
     this.jelly += this.jellySpeed;
 
     for (const spark of this.sparks) {
       spark.vx *= 0.93;
-      spark.vy = spark.vy * 0.93 + this.w * 0.00045;
+      spark.vy = spark.vy * 0.93 + this.unit * 0.00045;
       spark.x += spark.vx;
       spark.y += spark.vy;
       spark.life -= 0.022;
@@ -381,6 +415,20 @@ export class SnowGlobe {
       }
     }
 
+    // Davanti all'imbocco non si fermano palline.
+    for (const b of this.balls) {
+      const dx = b.position.x - this.mouth.x;
+      const dy = b.position.y - this.mouth.y;
+      const distance = Math.hypot(dx, dy);
+
+      if (distance > 0 && distance < this.r * 4) {
+        Body.setVelocity(b, {
+          x: b.velocity.x + (dx / distance) * 0.9,
+          y: b.velocity.y + (dy / distance) * 0.9,
+        });
+      }
+    }
+
     Engine.update(this.engine, STEP_MS);
     this.stepEffects();
 
@@ -388,7 +436,7 @@ export class SnowGlobe {
       f.px = f.x;
       f.py = f.y;
       f.phase += 0.03;
-      f.x += Math.sin(f.phase) * this.w * 0.0008;
+      f.x += Math.sin(f.phase) * this.unit * 0.0008;
       f.y += f.fall;
 
       // Vortice attorno al centro del globo.
@@ -415,10 +463,12 @@ export class SnowGlobe {
     x.rotate(this.tilt);
     x.translate(-cx, -cy - R);
     this.paintGlobe();
-    this.paintTube();
     x.restore();
 
     this.paintBase();
+    this.paintCup();
+    this.paintSlide();
+    this.paintRays();
     this.paintSparks();
 
     // Il numero estratto sta davanti a tutto.
@@ -429,44 +479,130 @@ export class SnowGlobe {
       x.save();
       x.translate(out.x, out.y);
       x.scale(1 + this.jelly, 1 - this.jelly);
+      x.rotate(out.angle);
       this.paintBauble(x, 0, 0, Math.max(this.r, out.radius) * (1 + breath), out.n);
       x.restore();
-
-      // Finché è nel tubicino, il riflesso del vetro le passa sopra.
-      if (out.q === 0) {
-        this.paintTubeShine();
-      }
     }
   }
 
-  /** Il tubicino di vetro da cui esce la pallina, con il collare d'oro. */
-  private paintTube(): void {
-    const { ctx: x, cx, cy, R, w, tube, tubeEnd } = this;
-    const top = cy + R;
+  /** Raggi dorati che sfumano dietro al numero estratto. */
+  private paintRays(): void {
+    const out = this.reveal;
+    if (!out || out.q === 0) return;
 
-    x.beginPath();
-    x.rect(cx - tube, top - w * 0.01, tube * 2, tubeEnd - top + w * 0.01);
-    x.fillStyle = 'rgba(143,211,255,.16)';
-    x.fill();
-    x.lineWidth = R * 0.02;
-    x.strokeStyle = 'rgba(207,232,255,.75)';
-    x.stroke();
+    const x = this.ctx;
+    const length = this.R * 0.95;
+    const glow = x.createRadialGradient(out.x, out.y, 0, out.x, out.y, length);
+    glow.addColorStop(0.4, `rgba(255,209,102,${0.5 * out.q})`);
+    glow.addColorStop(1, 'rgba(255,209,102,0)');
+    x.fillStyle = glow;
 
-    x.fillStyle = GOLD;
-    x.beginPath();
-    x.roundRect(cx - tube * 1.4, top - w * 0.018, tube * 2.8, w * 0.03, w * 0.012);
-    x.fill();
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + this.time / 1400;
+      x.beginPath();
+      x.moveTo(out.x, out.y);
+      x.arc(out.x, out.y, length, a, a + Math.PI / 16);
+      x.fill();
+    }
   }
 
-  private paintTubeShine(): void {
-    const { ctx: x, cx, cy, R, tube, tubeEnd } = this;
+  /**
+   * Traccia un bordo dello scivolo: il percorso della pallina spostato di
+   * `depth` verso il basso, perpendicolarmente alla discesa.
+   */
+  private traceSlide(depth: number): void {
+    const x = this.ctx;
+    x.beginPath();
+
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const at = this.slidePoint(t);
+      const before = this.slidePoint(Math.max(0, t - 0.02));
+      const after = this.slidePoint(Math.min(1, t + 0.02));
+      const slope = Math.atan2(after.y - before.y, after.x - before.x);
+
+      x.lineTo(at.x - Math.sin(slope) * depth, at.y + Math.cos(slope) * depth);
+    }
+
+    x.lineTo(this.cup.x + this.r * 1.8, this.cup.y + depth);
+  }
+
+  /** Scivolo a strisce come un bastoncino di zucchero, con il bordo d'oro. */
+  private paintSlide(): void {
+    const { ctx: x, R, h, unit, mouth } = this;
+    const ball = this.r * 1.6;
+    const thick = this.r * 1.7;
+
+    // Il sostegno a metà discesa.
+    const middle = this.slidePoint(0.5);
+    x.lineCap = 'round';
+    x.lineWidth = unit * 0.022;
+    x.strokeStyle = GOLD_DEEP;
+    x.beginPath();
+    x.moveTo(middle.x, middle.y + ball + thick);
+    x.lineTo(middle.x, h - unit * 0.02);
+    x.stroke();
+
+    x.lineCap = 'butt';
+    x.lineJoin = 'round';
+    this.traceSlide(ball + thick / 2);
+    x.lineWidth = thick;
+    x.strokeStyle = '#ec008c';
+    x.stroke();
+    x.setLineDash([thick * 0.7, thick * 0.9]);
+    x.strokeStyle = 'rgba(255,255,255,.9)';
+    x.stroke();
+    x.setLineDash([]);
+
+    // Bordo su cui rotola la pallina e bordo inferiore.
+    x.lineCap = 'round';
+    x.lineWidth = R * 0.03;
+    x.strokeStyle = GOLD_LIGHT;
+    this.traceSlide(ball);
+    x.stroke();
+    x.strokeStyle = GOLD_DEEP;
+    this.traceSlide(ball + thick);
+    x.stroke();
+
+    const floor = this.cup.y + ball;
+    x.lineWidth = R * 0.05;
+    x.strokeStyle = GOLD;
+    x.beginPath();
+    x.moveTo(this.cup.x + this.r * 1.6, floor);
+    x.quadraticCurveTo(this.cup.x + ball * 1.8, floor, this.cup.x + ball * 1.9, this.cup.y - ball * 0.3);
+    x.stroke();
+
+    // Il collare sul vetro, dove comincia la discesa.
+    x.save();
+    x.translate(mouth.x, mouth.y);
+    x.rotate(MOUTH_ANGLE);
+    x.fillStyle = GOLD;
+    x.beginPath();
+    x.roundRect(-R * 0.03, -ball * 1.2, R * 0.075, ball * 2.2 + thick, R * 0.025);
+    x.fill();
+    x.restore();
+  }
+
+  /** Il piedino che regge il fondo dello scivolo. */
+  private paintCup(): void {
+    const { ctx: x, cup, R, h, unit } = this;
+    const top = cup.y + this.r * 3.2;
+    const foot = h - unit * 0.02;
+
+    x.fillStyle = '#8f0055';
+    x.beginPath();
+    x.moveTo(cup.x - R * 0.07, top);
+    x.lineTo(cup.x + R * 0.07, top);
+    x.lineTo(cup.x + R * 0.16, foot);
+    x.lineTo(cup.x - R * 0.16, foot);
+    x.fill();
 
     x.lineCap = 'round';
-    x.lineWidth = tube * 0.18;
-    x.strokeStyle = 'rgba(255,255,255,.35)';
+    x.lineWidth = unit * 0.022;
+    x.strokeStyle = GOLD;
     x.beginPath();
-    x.moveTo(cx - tube * 0.62, cy + R + tube * 0.6);
-    x.lineTo(cx - tube * 0.62, tubeEnd - tube * 0.6);
+    x.moveTo(cup.x - R * 0.17, foot);
+    x.lineTo(cup.x + R * 0.17, foot);
     x.stroke();
   }
 
@@ -518,18 +654,8 @@ export class SnowGlobe {
 
     const out = this.reveal;
     if (out && out.q > 0) {
-      // Il resto si scurisce e restano i raggi dietro al numero.
-      x.fillStyle = `rgba(11,17,36,${0.68 * out.q})`;
+      x.fillStyle = `rgba(11,17,36,${0.45 * out.q})`;
       x.fillRect(cx - R, cy - R, R * 2, R * 2);
-
-      x.fillStyle = `rgba(255,209,102,${0.28 * out.q})`;
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2 + this.time / 1400;
-        x.beginPath();
-        x.moveTo(out.x, out.y);
-        x.arc(out.x, out.y, R * 1.6, a, a + Math.PI / 16);
-        x.fill();
-      }
     }
 
     x.restore();
@@ -554,10 +680,9 @@ export class SnowGlobe {
 
   /** Piedistallo fucsia con fasce d'oro e la targhetta dell'estrazione. */
   private paintBase(): void {
-    const { ctx: x, cx, R, w, h } = this;
-    // Il centro del bordo, che è curvo, tocca la fine del tubicino.
-    const top = this.tubeEnd - R * 0.08;
-    const bottom = h - w * 0.02;
+    const { ctx: x, cx, cy, R, h, unit } = this;
+    const top = cy + R * 0.95;
+    const bottom = h - unit * 0.02;
     const halfTop = R * 0.68;
     const halfBottom = R * 0.9;
 
@@ -580,19 +705,19 @@ export class SnowGlobe {
     x.strokeStyle = gold;
     x.lineCap = 'round';
 
-    x.lineWidth = w * 0.028;
+    x.lineWidth = unit * 0.028;
     x.beginPath();
     x.moveTo(cx - halfTop, top);
     x.quadraticCurveTo(cx, top + R * 0.16, cx + halfTop, top);
     x.stroke();
-    x.lineWidth = w * 0.022;
+    x.lineWidth = unit * 0.022;
     x.beginPath();
     x.moveTo(cx - halfBottom, bottom);
     x.lineTo(cx + halfBottom, bottom);
     x.stroke();
 
     const plateW = R * 0.95;
-    const plateH = w * 0.085;
+    const plateH = unit * 0.085;
     const plateY = (top + R * 0.08 + bottom) / 2;
     x.fillStyle = gold;
     x.beginPath();

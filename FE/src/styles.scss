@@ -214,8 +214,9 @@ h4,
   pointer-events: none;
 
   canvas {
-    width: min(60vh, 84vw);
-    height: min(82.8vh, 115.92vw);
+    // Largo: il globo a sinistra e il numero estratto a destra.
+    width: min(116vh, 94vw);
+    height: min(80vh, 64.8vw);
     display: block;
   }
 }

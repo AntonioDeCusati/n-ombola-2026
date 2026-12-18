@@ -11,7 +11,7 @@ const HOLD_MS = 900;
 const FLY_MS = 1100;
 
 /**
- * Durata dell'estrazione dall'urna sul Banco (mescolamento, discesa nel tubicino,
+ * Durata dell'estrazione dall'urna sul Banco (mescolamento, discesa sullo scivolo,
  * primo piano, volo). Deve restare sotto il ritmo più veloce
  * dell'estrazione automatica (5 s): i telefoni aspettano tanto prima di mostrare il numero, così
  * non lo svelano prima del proiettore. Va tenuta allineata a release() e fly().
