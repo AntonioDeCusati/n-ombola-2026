@@ -1,4 +1,12 @@
-import { DOCUMENT, Injectable, inject } from '@angular/core';
+import {
+  ApplicationRef,
+  DOCUMENT,
+  EnvironmentInjector,
+  Injectable,
+  createComponent,
+  inject,
+} from '@angular/core';
+import { Snowfall } from '../components/snowfall/snowfall';
 import { DROP_MS, PAUSE_MS, REVEAL_MS, SnowGlobe } from './snow-globe';
 
 /** Durata del mescolamento prima che la pallina esca. */
@@ -31,6 +39,8 @@ export const DRAW_FX_MS = SPIN_MS + DROP_MS + PAUSE_MS + REVEAL_MS + HOLD_MS + F
 @Injectable({ providedIn: 'root' })
 export class DrawFxService {
   private readonly document = inject(DOCUMENT);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly injector = inject(EnvironmentInjector);
 
   private abortDraw?: () => void;
 
@@ -96,6 +106,7 @@ export class DrawFxService {
     layer.setAttribute('aria-hidden', 'true');
     layer.innerHTML = `<canvas></canvas><p class="fx-urn-text">Si mescola…</p>`;
     this.document.body.appendChild(layer);
+    const removeSnow = this.addSnow(layer);
 
     const canvas = layer.querySelector('canvas')!;
     const urn = new SnowGlobe(Matter, canvas, drawn);
@@ -106,6 +117,7 @@ export class DrawFxService {
     // Toglie urna e pallina in volo, anche a metà strada.
     const dispose = () => {
       urn.stop();
+      removeSnow();
       layer.remove();
       this.document.querySelectorAll('.fx-fly, .fx-spark').forEach((ball) => ball.remove());
     };
@@ -128,8 +140,25 @@ export class DrawFxService {
       return true;
     } finally {
       urn.stop();
+      removeSnow();
       layer.remove();
     }
+  }
+
+  /** Neve che cade dietro all'urna; restituisce la funzione che la toglie. */
+  private addSnow(layer: HTMLElement): () => void {
+    const snow = createComponent(Snowfall, { environmentInjector: this.injector });
+    snow.setInput('night', true);
+    this.appRef.attachView(snow.hostView);
+    layer.prepend(snow.location.nativeElement);
+
+    let removed = false;
+    return () => {
+      if (!removed) {
+        removed = true;
+        snow.destroy();
+      }
+    };
   }
 
   /** Volo ad arco dalla bocca dell'urna alla pallina dell'ultimo estratto. */
