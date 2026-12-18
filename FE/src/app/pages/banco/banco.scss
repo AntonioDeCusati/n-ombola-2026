@@ -920,3 +920,15 @@ app-number-bauble {
 .number-cell.latest {
   background: linear-gradient(180deg, #ffd166, var(--xmas-gold) 60%, var(--xmas-gold-deep));
 }
+
+.auto-stop {
+  padding: 4px 14px;
+
+  border-radius: 999px;
+
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--xmas-white);
+
+  background: var(--xmas-magenta);
+}
