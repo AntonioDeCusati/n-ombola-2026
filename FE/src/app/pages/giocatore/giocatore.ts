@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { DRAW_FX_MS, DrawFxService } from '../../services/draw-fx.service';
-import { EMPTY, catchError, delay, filter, from, map, merge, switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, EMPTY, catchError, filter, from, map, merge, switchMap, take, tap, timer } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
@@ -77,6 +77,12 @@ export class Giocatore implements OnInit {
   protected readonly sound = inject(SoundService);
 
   private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * Quanto aspetta il Banco prima di far uscire un numero, oltre all'animazione;
+   * `null` finché c'è una vincita in verifica e il numero resta nell'urna.
+   */
+  private readonly drawWait = new BehaviorSubject<number | null>(0);
 
   constructor() {
     // Come sul Banco, il banner di vincita si chiude da solo. Quello della tombola
@@ -321,6 +327,8 @@ export class Giocatore implements OnInit {
   private syncPendingClaim(room: Room, playerId: string, waitingFor: WinType | null): void {
     const pending = room.pendingWinClaim;
 
+    this.drawWait.next(pending ? null : 0);
+
     const called = this.isClaimant(pending);
     this.rivalClaim.set(called ? null : pending);
 
@@ -489,8 +497,16 @@ export class Giocatore implements OnInit {
     this.socket
       .onNumberExtracted()
       .pipe(
+        tap(() => this.drawWait.value !== null && this.drawWait.next(0)),
         // Il numero compare sul telefono quando la pallina atterra sul Banco.
-        delay(DRAW_FX_MS),
+        // Se intanto qualcuno chiama una vincita, si riparte dopo la decisione.
+        switchMap((event) =>
+          this.drawWait.pipe(
+            switchMap((wait) => (wait === null ? EMPTY : timer(wait + DRAW_FX_MS))),
+            take(1),
+            map(() => event),
+          ),
+        ),
         tap((event) => {
           this.session.updateExtractedNumbers(event.extractedNumbers);
         }),
@@ -505,6 +521,7 @@ export class Giocatore implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ claim }) => {
         this.sound.claim();
+        this.drawWait.next(null);
 
         if (this.isClaimant(claim)) {
           this.rivalClaim.set(null);
@@ -523,7 +540,9 @@ export class Giocatore implements OnInit {
           this.pendingWin.set(null);
           this.rivalClaim.set(null);
 
-          this.session.updateRoom(room);
+          // La stanza del server ha già il numero trattenuto: qui esce a suo tempo.
+          this.session.updateRoom({ ...room, extractedNumbers: this.extractedNumbers() });
+          this.drawWait.next(WIN_BANNER_MS);
 
           this.celebration.celebrate(
             claim.type,
@@ -548,7 +567,8 @@ export class Giocatore implements OnInit {
           this.pendingWin.set(null);
           this.rivalClaim.set(null);
 
-          this.session.updateRoom(room);
+          this.session.updateRoom({ ...room, extractedNumbers: this.extractedNumbers() });
+          this.drawWait.next(0);
 
           this.winResult.set({
             success: false,

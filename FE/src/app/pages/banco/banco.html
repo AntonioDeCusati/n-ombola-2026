@@ -41,7 +41,7 @@
       <div class="number-counter">Estratti {{ extractedCount() }}/90</div>
       <button
         class="extract-btn"
-        [disabled]="loading() || drawing() || cooldownMs() > 0 || !!pendingWinClaim()"
+        [disabled]="loading() || drawing() || cooldownMs() > 0 || !!pendingWinClaim() || !!held()"
         (click)="extractNumber()"
       >
         @if (drawing()) {
@@ -57,7 +57,11 @@
         <div class="auto-title">🤖 Estrazione automatica attiva</div>
 
         <div class="auto-countdown">
+          @if (drawing()) {
+          🎰 Estrazione in corso…
+          } @else {
           ⏳ Prossimo numero tra {{ countdown() }}s
+          }
         </div>
 
         <!-- Tutto il riquadro è il pulsante: qui si dice cosa fa. -->
@@ -81,7 +85,7 @@
       }
 
       <div class="speed-picker" role="group" aria-label="Ritmo dell'estrazione automatica">
-        <span class="speed-label">Un numero ogni</span>
+        <span class="speed-label">Pausa tra i numeri</span>
         @for (option of autoSpeedOptions; track option) {
         <button
           type="button"

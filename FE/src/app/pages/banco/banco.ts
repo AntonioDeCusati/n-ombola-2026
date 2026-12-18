@@ -62,6 +62,11 @@ export class Banco implements OnInit {
   private winBannerTimer?: ReturnType<typeof setTimeout>;
   /** Numero che sta uscendo dall'urna, e l'eventuale successivo arrivato nel frattempo. */
   private animating: number | null = null;
+  /** L'animazione in corso: si risolve quando la pallina è atterrata. */
+  private animation: Promise<unknown> = Promise.resolve();
+  private resumeTimer?: ReturnType<typeof setTimeout>;
+  /** Numero rimasto nell'urna perché nel frattempo è stata chiamata una vincita. */
+  protected readonly held = signal<{ number: number; list: number[] } | null>(null);
   private queued: { number: number; list: number[] } | null = null;
   private autoTimer?: ReturnType<typeof setTimeout>;
   private countdownTimer?: ReturnType<typeof setInterval>;
@@ -73,7 +78,9 @@ export class Banco implements OnInit {
     this.destroyRef.onDestroy(() => {
       clearTimeout(this.finaleTimer);
       clearTimeout(this.winBannerTimer);
-      this.clearAutoTimers();
+      clearTimeout(this.resumeTimer);
+      // Spegne anche il ciclo: se sta aspettando la pallina non deve ripartire.
+      this.stopAutoExtraction();
       clearInterval(this.cooldownTimer);
     });
   }
@@ -151,6 +158,8 @@ export class Banco implements OnInit {
     this.socket.onWinClaimed().subscribe(({ room }) => {
       this.room.set(room);
       this.stopAutoExtraction();
+      clearTimeout(this.resumeTimer);
+      this.drawFx.cancelDraw();
       this.sound.claim();
     });
   }
@@ -224,7 +233,7 @@ export class Banco implements OnInit {
   private async requestExtraction(): Promise<ExtractionResult> {
     const roomId = this.room()?.id;
 
-    if (!roomId || this.pendingWinClaim() || this.loading() || this.drawing() || this.cooldownMs() > 0) {
+    if (!roomId || this.pendingWinClaim() || this.held() || this.loading() || this.drawing() || this.cooldownMs() > 0) {
       return 'wait';
     }
 
@@ -265,7 +274,12 @@ export class Banco implements OnInit {
    * stesso numero: il secondo si ignora.
    */
   private async showExtraction(number: number, list: number[]): Promise<void> {
-    if (number === this.animating || this.extractedNumbers().includes(number)) {
+    if (number === this.animating || number === this.held()?.number || this.extractedNumbers().includes(number)) {
+      return;
+    }
+
+    if (this.pendingWinClaim()) {
+      this.held.set({ number, list });
       return;
     }
 
@@ -278,9 +292,19 @@ export class Banco implements OnInit {
     this.drawing.set(true);
 
     const target = this.bauble()?.nativeElement.querySelector('.bauble') ?? null;
-    const shown = await this.drawFx
+    const animation = this.drawFx
       .drawFromUrn(number, this.extractedNumbers(), target)
       .catch(() => false);
+    this.animation = animation;
+    const shown = await animation;
+
+    // Vincita chiamata mentre la pallina usciva: l'estrazione si ferma qui.
+    if (this.pendingWinClaim()) {
+      this.held.set({ number, list });
+      this.animating = null;
+      this.drawing.set(false);
+      return;
+    }
 
     this.landed.set(shown);
     this.lastNumber.set(number);
@@ -384,6 +408,13 @@ export class Banco implements OnInit {
       if (response.success && response.claim && response.winners) {
         this.excludedIds.set([]);
 
+        // A tombola assegnata non c'è più niente da estrarre.
+        if (response.claim.type === 'tombola') {
+          this.held.set(null);
+        } else {
+          this.resumeDraw(WIN_BANNER_MS);
+        }
+
         // Il Banco va sul proiettore: effetto sempre pieno.
         this.celebration.celebrate(response.claim.type, true);
         this.sound.win(response.claim.type);
@@ -423,8 +454,23 @@ export class Banco implements OnInit {
       if (response.success && response.room) {
         this.excludedIds.set([]);
         this.room.set(response.room);
+        this.resumeDraw(0);
       }
     });
+  }
+
+  /** Deciso sulla vincita, il numero rimasto nell'urna esce. */
+  private resumeDraw(delayMs: number): void {
+    const held = this.held();
+
+    if (!held) {
+      return;
+    }
+
+    this.resumeTimer = setTimeout(() => {
+      this.held.set(null);
+      void this.showExtraction(held.number, held.list);
+    }, delayMs);
   }
 
   /** Cambia la velocità dell'estrazione automatica (salvata nel browser). */
@@ -449,8 +495,8 @@ export class Banco implements OnInit {
 
   /**
    * Un ciclo = attesa, estrazione, poi il ciclo successivo. Il successivo parte
-   * solo dopo la risposta del server, così conto alla rovescia ed estrazioni
-   * restano sempre allineati e un errore non si accumula.
+   * solo quando la pallina è atterrata: i telefoni mostrano il numero in quel
+   * momento, e l'attesa è il tempo che hanno per chiamare una vincita.
    */
   private runAutoCycle(): void {
     this.clearAutoTimers();
@@ -466,7 +512,9 @@ export class Banco implements OnInit {
 
     this.autoTimer = setTimeout(async () => {
       const result = await this.requestExtraction();
+      await this.animation;
 
+      // Nel frattempo una vincita chiamata, o il Banco, può aver fermato tutto.
       if (!this.autoExtraction()) {
         return;
       }
