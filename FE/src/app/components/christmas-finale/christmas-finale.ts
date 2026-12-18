@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { WinType } from '../../models/tombola.models';
 import { FinaleWin } from '../../utils/xmas';
 import { WinTypePipe } from '../../utils/win-type.pipe';
 import { LightGarland } from '../light-garland/light-garland';
@@ -25,4 +26,15 @@ import { XmasScene } from '../xmas-scene/xmas-scene';
 })
 export class ChristmasFinale {
   readonly wins = input<FinaleWin[]>([]);
+
+  /** Le vincite raggruppate per premio: in caso di pari merito i nomi stanno insieme. */
+  protected readonly prizes = computed(() => {
+    const byType = new Map<WinType, FinaleWin[]>();
+
+    for (const win of this.wins()) {
+      byType.set(win.type, [...(byType.get(win.type) ?? []), win]);
+    }
+
+    return [...byType].map(([type, winners]) => ({ type, winners }));
+  });
 }

@@ -1,6 +1,6 @@
-import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { DRAW_FX_MS, DrawFxService } from '../../services/draw-fx.service';
-import { EMPTY, catchError, delay, filter, from, map, merge, switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, EMPTY, catchError, filter, from, map, merge, switchMap, take, tap, timer } from 'rxjs';
 import { GameSessionService } from '../../services/game-session.service';
 import { SocketService } from '../../services/socket.service';
 import { CelebrationService } from '../../services/celebration.service';
@@ -12,6 +12,7 @@ import { XmasDialog } from '../../components/xmas-dialog/xmas-dialog';
 import { Room, WinClaim, WinType } from '../../models/tombola.models';
 import {
   FINALE_DELAY_MS,
+  WIN_BANNER_MS,
   WIN_TYPES,
   avatarOfPlayer,
   finaleWins,
@@ -74,12 +75,31 @@ export class Giocatore implements OnInit {
   private readonly drawFx = inject(DrawFxService);
   private readonly resultTitle = viewChild<ElementRef<HTMLElement>>('resultTitle');
   protected readonly sound = inject(SoundService);
-  private finaleTimer?: ReturnType<typeof setTimeout>;
 
   private readonly destroyRef = inject(DestroyRef);
 
+  /**
+   * Quanto aspetta il Banco prima di far uscire un numero, oltre all'animazione;
+   * `null` finché c'è una vincita in verifica e il numero resta nell'urna.
+   */
+  private readonly drawWait = new BehaviorSubject<number | null>(0);
+
   constructor() {
-    this.destroyRef.onDestroy(() => clearTimeout(this.finaleTimer));
+    // Come sul Banco, il banner di vincita si chiude da solo. Quello della tombola
+    // resta di più: dietro ci sono coriandoli e slitta, poi arrivano gli auguri.
+    effect((onCleanup) => {
+      const result = this.winResult();
+
+      if (!result?.success) {
+        return;
+      }
+
+      const timer = setTimeout(
+        () => this.winResult.set(null),
+        result.winType === 'tombola' ? FINALE_DELAY_MS : WIN_BANNER_MS,
+      );
+      onCleanup(() => clearTimeout(timer));
+    });
   }
 
   protected readonly room = this.session.room;
@@ -119,7 +139,7 @@ export class Giocatore implements OnInit {
 
   /**
    * Schermata di chiusura: compare a tombola assegnata, ma solo dopo che
-   * il giocatore ha chiuso la modale della vincita.
+   * si è chiuso il banner della vincita.
    */
   protected readonly showFinale = computed(
     () => this.room()?.status === 'finished' && !this.winResult(),
@@ -307,6 +327,8 @@ export class Giocatore implements OnInit {
   private syncPendingClaim(room: Room, playerId: string, waitingFor: WinType | null): void {
     const pending = room.pendingWinClaim;
 
+    this.drawWait.next(pending ? null : 0);
+
     const called = this.isClaimant(pending);
     this.rivalClaim.set(called ? null : pending);
 
@@ -460,15 +482,31 @@ export class Giocatore implements OnInit {
     this.socket
       .onGameStarted()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ room }) => this.session.updateRoom(room));
+      .subscribe(async ({ room }) => {
+        // Lo stesso "3, 2, 1… Si parte!" del proiettore, poi la cartella.
+        await this.drawFx.countdown();
+
+        // Un rientro in stanza può aver già aggiornato tutto nel frattempo.
+        if (this.inWaitingRoom()) {
+          this.session.updateRoom({ ...room, extractedNumbers: this.extractedNumbers() });
+        }
+      });
   }
 
   private listenNumberExtracted(): void {
     this.socket
       .onNumberExtracted()
       .pipe(
+        tap(() => this.drawWait.value !== null && this.drawWait.next(0)),
         // Il numero compare sul telefono quando la pallina atterra sul Banco.
-        delay(DRAW_FX_MS),
+        // Se intanto qualcuno chiama una vincita, si riparte dopo la decisione.
+        switchMap((event) =>
+          this.drawWait.pipe(
+            switchMap((wait) => (wait === null ? EMPTY : timer(wait + DRAW_FX_MS))),
+            take(1),
+            map(() => event),
+          ),
+        ),
         tap((event) => {
           this.session.updateExtractedNumbers(event.extractedNumbers);
         }),
@@ -483,6 +521,7 @@ export class Giocatore implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ claim }) => {
         this.sound.claim();
+        this.drawWait.next(null);
 
         if (this.isClaimant(claim)) {
           this.rivalClaim.set(null);
@@ -501,7 +540,9 @@ export class Giocatore implements OnInit {
           this.pendingWin.set(null);
           this.rivalClaim.set(null);
 
-          this.session.updateRoom(room);
+          // La stanza del server ha già il numero trattenuto: qui esce a suo tempo.
+          this.session.updateRoom({ ...room, extractedNumbers: this.extractedNumbers() });
+          this.drawWait.next(WIN_BANNER_MS);
 
           this.celebration.celebrate(
             claim.type,
@@ -513,17 +554,6 @@ export class Giocatore implements OnInit {
 
           // Titolo della vincita che esplode lettera per lettera, dopo il rendering della modale.
           setTimeout(() => void this.drawFx.explodeTitle(this.resultTitle()?.nativeElement ?? null));
-
-          // Come sul Banco, dopo coriandoli e slitta gli auguri compaiono da soli:
-          // chiudere la modale con "Continua" salta l'attesa.
-          if (claim.type === 'tombola') {
-            clearTimeout(this.finaleTimer);
-            this.finaleTimer = setTimeout(() => {
-              if (this.winResult()?.winType === 'tombola') {
-                this.winResult.set(null);
-              }
-            }, FINALE_DELAY_MS);
-          }
         }),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -537,7 +567,8 @@ export class Giocatore implements OnInit {
           this.pendingWin.set(null);
           this.rivalClaim.set(null);
 
-          this.session.updateRoom(room);
+          this.session.updateRoom({ ...room, extractedNumbers: this.extractedNumbers() });
+          this.drawWait.next(0);
 
           this.winResult.set({
             success: false,

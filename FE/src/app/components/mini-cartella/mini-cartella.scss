@@ -2,6 +2,8 @@
   display: block;
   margin: 0 auto 20px;
   max-width: 460px;
+  // I numeri si ridimensionano con la cartella, non con lo schermo.
+  container-type: inline-size;
 }
 
 .caption {
@@ -15,7 +17,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 4px;
 
   padding: 8px;
@@ -31,13 +33,14 @@
   justify-content: center;
 
   aspect-ratio: 1;
+  min-width: 0;
 
   border: 1px solid var(--xmas-frost);
   border-radius: 8px;
   background: var(--xmas-white);
 
   font-family: var(--xmas-font-display);
-  font-size: clamp(0.8rem, 2.4vw, 1.1rem);
+  font-size: clamp(0.7rem, 4.5cqw, 1.1rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--xmas-ink);

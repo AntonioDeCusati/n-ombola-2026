@@ -42,6 +42,9 @@ export function avatarOfPlayer(room: Room | null, playerId: string | null | unde
   return playerAvatar(player?.cartellaId);
 }
 
+/** Quanto resta il banner di una vincita confermata, sul Banco e sui telefoni. */
+export const WIN_BANNER_MS = 4500;
+
 /**
  * Dopo la conferma della tombola: il tempo di coriandoli (circa 4s), slitta (4,5s)
  * e jingle (4s) prima degli auguri finali. Vale per Banco e Giocatori.

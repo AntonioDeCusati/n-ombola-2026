@@ -498,11 +498,13 @@ app-number-bauble {
 
   width: 600px;
   max-width: 90vw;
-  // Con più cartelle da verificare il contenuto può superare lo schermo.
   max-height: 94vh;
-  overflow-y: auto;
 
-  padding: 40px;
+  // Scorre solo il corpo: Conferma e Rifiuta restano sempre a portata.
+  display: flex;
+  flex-direction: column;
+
+  padding: 28px 32px;
 
   border-radius: 32px;
 
@@ -520,12 +522,41 @@ app-number-bauble {
     modalEntrance .3s ease;
 }
 
+// Pari merito: una colonna per cartella, finché ci stanno.
+.claim-modal.tie {
+  width: clamp(600px, calc(var(--columns) * 340px + 80px), 1400px);
+  max-width: 96vw;
+
+  .claim-icon {
+    display: none;
+  }
+
+  h2 {
+    font-size: 2.6rem;
+  }
+}
+
+.claim-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.claimants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
+
+  margin-bottom: 16px;
+}
+
 .claim-icon {
 
-  width: 90px;
-  height: 90px;
+  width: 64px;
+  height: 64px;
 
-  margin: 0 auto 20px;
+  margin: 0 auto 12px;
 
   border-radius: 50%;
 
@@ -533,7 +564,7 @@ app-number-bauble {
   justify-content: center;
   align-items: center;
 
-  font-size: 3rem;
+  font-size: 2.2rem;
 
   background:
     linear-gradient(135deg,
@@ -557,14 +588,14 @@ app-number-bauble {
 
   font-weight: 700;
   font-size: .8rem;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
 }
 
 .claim-modal h2 {
 
-  margin: 10px 0;
+  margin: 4px 0;
 
-  font-size: 4rem;
+  font-size: 3rem;
 
   font-weight: 900;
 
@@ -610,14 +641,14 @@ app-number-bauble {
   background: var(--xmas-gold-soft);
   border: 1px solid var(--xmas-gold);
   color: var(--xmas-gold-deep);
-  margin-bottom: 28px;
 }
 
 .claimant {
-  margin-bottom: 20px;
+  app-mini-cartella {
+    margin-bottom: 0;
+  }
 
   &.excluded app-mini-cartella {
-    display: block;
     opacity: .4;
   }
 }
@@ -642,8 +673,11 @@ app-number-bauble {
 }
 
 .claim-actions {
+  flex: none;
   display: flex;
   gap: 16px;
+
+  padding-top: 16px;
 }
 
 .claim-actions button {
@@ -885,4 +919,16 @@ app-number-bauble {
 
 .number-cell.latest {
   background: linear-gradient(180deg, #ffd166, var(--xmas-gold) 60%, var(--xmas-gold-deep));
+}
+
+.auto-stop {
+  padding: 4px 14px;
+
+  border-radius: 999px;
+
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--xmas-white);
+
+  background: var(--xmas-magenta);
 }

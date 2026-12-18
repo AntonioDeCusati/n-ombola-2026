@@ -50,14 +50,15 @@
   --xmas-font-display: 'Fredoka Variable', 'Segoe UI', system-ui, sans-serif;
   --xmas-font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
 
-  /* Sfondo: fiocchi di neve appena accennati + bagliori fucsia e abete */
-  --xmas-snow-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cdefs%3E%3Cpath id='a' d='M0 0v-12m0 5l-3-3m3 3l3-3'/%3E%3Cg id='f'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%23c3d1e4' stroke-width='1.3' stroke-linecap='round'%3E%3Cuse href='%23f' transform='translate(38 42)'/%3E%3Cuse href='%23f' transform='translate(118 112) scale(.65)'/%3E%3C/g%3E%3Cg fill='%23c3d1e4'%3E%3Ccircle cx='122' cy='30' r='1.5'/%3E%3Ccircle cx='30' cy='128' r='1.2'/%3E%3Ccircle cx='80' cy='82' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  /* Sfondo: cielo d'inverno, fiocchi appena accennati + bagliori fucsia e abete */
+  --xmas-snow-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cdefs%3E%3Cpath id='a' d='M0 0v-12m0 5l-3-3m3 3l3-3'/%3E%3Cg id='f'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.3' stroke-width='1.3' stroke-linecap='round'%3E%3Cuse href='%23f' transform='translate(38 42)'/%3E%3Cuse href='%23f' transform='translate(118 112) scale(.65)'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.3'%3E%3Ccircle cx='122' cy='30' r='1.5'/%3E%3Ccircle cx='30' cy='128' r='1.2'/%3E%3Ccircle cx='80' cy='82' r='1'/%3E%3C/g%3E%3C/svg%3E");
 
+  --xmas-sky: #9fbde6;
   --xmas-page-bg:
     radial-gradient(circle at 100% 0%, rgb(236 0 140 / 9%), transparent 34%),
     radial-gradient(circle at 0% 100%, rgb(23 96 58 / 8%), transparent 32%),
     var(--xmas-snow-pattern) 0 0 / 160px 160px,
-    var(--xmas-snow);
+    linear-gradient(var(--xmas-sky), #bed4f1 45%, #d9e8f8);
 }
 
 *,
@@ -72,7 +73,7 @@ body {
   padding: 0;
   font-family: var(--xmas-font-body);
   color: var(--xmas-ink);
-  background: var(--xmas-snow);
+  background: var(--xmas-sky);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -204,30 +205,40 @@ h4,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5vh;
+  gap: 2vh;
 
-  background: rgb(11 17 32 / 92%);
+  // Lo stesso cielo notturno della schermata di chiusura, che copre la pagina.
+  background:
+    radial-gradient(circle at 50% 0%, rgb(236 0 140 / 28%), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgb(23 96 58 / 50%), transparent 60%),
+    rgb(11 17 36 / 97%);
   pointer-events: none;
 
+  // La neve sta dietro al globo e lascia vedere il cielo del livello.
+  app-snowfall.night {
+    background: none;
+  }
+
+  canvas,
+  .fx-urn-text {
+    position: relative;
+    z-index: 1;
+  }
+
   canvas {
-    width: min(62vh, 80vw);
-    height: min(73vh, 94vw);
+    // Largo: il globo a sinistra e il numero estratto a destra.
+    width: min(116vh, 94vw);
+    height: min(80vh, 64.8vw);
     display: block;
   }
-}
-
-.fx-urn-label {
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: var(--xmas-muted-light);
 }
 
 .fx-urn-text {
   margin: 0;
   font-family: var(--xmas-font-display);
-  font-size: clamp(1.4rem, 4vh, 2.6rem);
+  font-size: clamp(1.4rem, 4.5vh, 3rem);
   font-weight: 700;
-  color: var(--xmas-muted-light);
+  color: var(--xmas-white);
 }
 
 .fx-urn.done .fx-urn-text {
@@ -261,6 +272,42 @@ h4,
   &.pine {
     --bauble: var(--xmas-pine-bright);
     --bauble-deep: var(--xmas-pine);
+  }
+
+  // Attacco dorato, come nel globo.
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 95%;
+    left: 38%;
+    width: 24%;
+    height: 13%;
+    border-radius: 12% 12% 6% 6%;
+    background: var(--xmas-gold);
+  }
+}
+
+// Stellina della scia e dell'atterraggio della pallina estratta.
+.fx-spark {
+  position: fixed;
+  // Sotto la pallina in volo: la scia non ne copre il numero.
+  z-index: 99990;
+
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+
+  background: var(--xmas-gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  pointer-events: none;
+
+  animation: fx-spark 0.65s ease-out forwards;
+}
+
+@keyframes fx-spark {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0) rotate(120deg);
+    opacity: 0;
   }
 }
 
@@ -349,6 +396,24 @@ h4,
   font-size: min(7vh, 6vw);
   font-weight: 600;
   animation: win-banner-in 0.6s ease-out 0.6s backwards;
+}
+
+.win-banner-winners {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1vh 4vw;
+
+  width: 100%;
+  max-width: 1200px;
+  // Oltre questa altezza scorrono i nomi: il titolo resta sempre in vista.
+  max-height: 45vh;
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+.win-banner-winners.many .win-banner-who {
+  font-size: clamp(1.1rem, min(4.5vh, 5vw), 2.6rem);
 }
 
 // Fascio di luce che attraversa lo schermo una volta.

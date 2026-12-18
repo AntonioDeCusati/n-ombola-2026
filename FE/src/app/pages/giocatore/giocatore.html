@@ -155,13 +155,11 @@
   <i class="win-beam" aria-hidden="true"></i>
   <span class="win-banner-tag">CONFERMATA DAL BANCO</span>
   <h2 #resultTitle class="win-banner-title">{{ result.winType | winType:'label' | uppercase }}!</h2>
-  @for (winner of result.winners; track winner.playerId) {
-  <p class="win-banner-who">{{ avatarOf(winner.playerId) }} {{ winner.playerName }}</p>
-  }
-
-  <button type="button" class="finale-btn" (click)="winResult.set(null)">
-    {{ result.winType === 'tombola' ? 'Continua' : 'Chiudi' }}
-  </button>
+  <div class="win-banner-winners" [class.many]="result.winners.length > 3">
+    @for (winner of result.winners; track winner.playerId) {
+    <p class="win-banner-who">{{ avatarOf(winner.playerId) }} {{ winner.playerName }}</p>
+    }
+  </div>
 </div>
 
 } @else {
