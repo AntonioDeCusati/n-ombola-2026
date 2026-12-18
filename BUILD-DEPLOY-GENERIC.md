@@ -52,7 +52,7 @@ Valori già scritti nella colonna “Default infrastruttura” si riusano sul se
 | `PUBLIC_BASE_URL` | | `https://api.antoniodecusati.dev` | Base HTTPS |
 | `NGINX_API_PATH` | `/n-ombola-2026/` | `/{APP_SLUG}/` | Proxy API + WebSocket |
 | `NGINX_APP_PATH` | `/n-ombola-2026-app/` | `/{APP_SLUG}-app/` | Pagina download APK |
-| `NGINX_WEB_PATH` | `/n-ombola-2026-app/runnable/` | `/{APP_SLUG}-app/runnable/` | Flutter/Vite web (se c’è) |
+| `NGINX_WEB_PATH` | `/runnable/n-ombola-2026/` | `/{APP_SLUG}-app/runnable/` | Angular SPA (alias + `try_files` → `index.html`) |
 | `APK_FILE_PREFIX` | `n-ombola-2026` | `{APP_SLUG}` | File `{prefix}-v{ver}-{timestamp}.apk` |
 | `APK_LATEST_FILENAME` | `n-ombola-2026-latest.apk` | `{APP_SLUG}-latest.apk` | Copia sempre aggiornata |
 | `DB_NAME` | — | `{APP_DIR}` | PostgreSQL dedicato (non usato) |

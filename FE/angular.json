@@ -57,7 +57,8 @@
                   "maximumError": "12kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "baseHref": "/runnable/n-ombola-2026/"
             },
             "development": {
               "optimization": false,
